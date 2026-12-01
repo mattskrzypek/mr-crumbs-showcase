@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mr-crumbs.local/schemas/voice.schema.json",
+  "title": "Mr. Crumbs Live Voice WebSocket (/voice) Protocol Contracts",
+  "$defs": {
+    "VoiceClientMessage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "sample_rate", "channels", "encoding"],
+          "properties": {
+            "type": { "const": "session.start" },
+            "session_id": { "type": "string" },
+            "sample_rate": { "type": "integer", "enum": [16000, 24000, 48000] },
+            "channels": { "const": 1 },
+            "encoding": { "type": "string", "enum": ["pcm16", "opus"] },
+            "idle_timeout_seconds": {
+              "type": "integer",
+              "minimum": 180,
+              "maximum": 300,
+              "default": 240
+            },
+            "user_login": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "seq", "pcm_base64", "timestamp_ms"],
+          "properties": {
+            "type": { "const": "audio.chunk" },
+            "seq": { "type": "integer", "minimum": 0 },
+            "pcm_base64": { "type": "string", "minLength": 1 },
+            "timestamp_ms": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "timestamp_ms"],
+          "properties": {
+            "type": { "const": "barge_in" },
+            "reason": { "type": "string", "enum": ["user_speech", "manual_interrupt"] },
+            "timestamp_ms": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "session.end" },
+            "reason": { "type": "string", "enum": ["user_hangup", "navigated_away"] }
+          }
+        }
+      ]
+    },
+    "VoiceServerMessage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "session_id", "model", "sample_rate", "idle_timeout_seconds", "server_time"],
+          "properties": {
+            "type": { "const": "session.ready" },
+            "session_id": { "type": "string" },
+            "model": { "type": "string" },
+            "sample_rate": { "type": "integer" },
+            "idle_timeout_seconds": { "type": "integer", "minimum": 180, "maximum": 300 },
+            "server_time": { "type": "string", "format": "date-time" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "state", "timestamp"],
+          "properties": {
+            "type": { "const": "avatar.state" },
+            "state": {
+              "type": "string",
+              "enum": ["idle", "thinking", "listening", "speaking", "awaiting_approval"]
+            },
+            "reason": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "speaker", "turn_id", "delta", "timestamp"],
+          "properties": {
+            "type": { "const": "transcript.delta" },
+            "speaker": { "type": "string", "enum": ["user", "assistant"] },
+            "turn_id": { "type": "string" },
+            "delta": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "speaker", "turn_id", "text", "timestamp"],
+          "properties": {
+            "type": { "const": "transcript.final" },
+            "speaker": { "type": "string", "enum": ["user", "assistant"] },
+            "turn_id": { "type": "string" },
+            "text": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "seq", "pcm_base64", "sample_rate", "turn_id"],
+          "properties": {
+            "type": { "const": "audio.chunk" },
+            "seq": { "type": "integer", "minimum": 0 },
+            "pcm_base64": { "type": "string", "minLength": 1 },
+            "sample_rate": { "type": "integer" },
+            "turn_id": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "event"],
+          "properties": {
+            "type": { "const": "tool.progress" },
+            "event": { "$ref": "chat.schema.json#/$defs/HermesToolProgressEvent" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "approval"],
+          "properties": {
+            "type": { "const": "approval.required" },
+            "approval": { "$ref": "approvals.schema.json#/$defs/ApprovalRequest" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "seconds_remaining", "message"],
+          "properties": {
+            "type": { "const": "session.idle_warning" },
+            "seconds_remaining": { "type": "integer", "minimum": 1 },
+            "message": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "session_id", "reason", "duration_ms"],
+          "properties": {
+            "type": { "const": "session.ended" },
+            "session_id": { "type": "string" },
+            "reason": {
+              "type": "string",
+              "enum": ["client_closed", "idle_timeout", "server_shutdown", "error"]
+            },
+            "duration_ms": { "type": "number", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "code", "message", "recoverable"],
+          "properties": {
+            "type": { "const": "error" },
+            "code": { "type": "string" },
+            "message": { "type": "string" },
+            "recoverable": { "type": "boolean" }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Mr. Crumbs — PigeonCoop Butler",
+  "short_name": "Mr. Crumbs",
+  "description": "Matt's personal Jarvis-style AI butler aboard the PigeonCoop server.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0D12",
+  "theme_color": "#0B0D12",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/crumbs-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/crumbs-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

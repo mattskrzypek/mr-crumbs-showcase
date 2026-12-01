@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mr-crumbs.local/schemas/pigeoncoop.schema.json",
+  "title": "Mr. Crumbs PigeonCoop Host & Container Ops Contracts",
+  "$defs": {
+    "ContainerState": {
+      "type": "string",
+      "enum": ["running", "exited", "restarting", "paused", "dead", "created", "removing"]
+    },
+    "ContainerHealthStatus": {
+      "type": "string",
+      "enum": ["healthy", "unhealthy", "starting", "none"]
+    },
+    "ContainerSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "image",
+        "state",
+        "health",
+        "status_text",
+        "created_at",
+        "ports_exposed"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "image": { "type": "string" },
+        "state": { "$ref": "#/$defs/ContainerState" },
+        "health": { "$ref": "#/$defs/ContainerHealthStatus" },
+        "status_text": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "started_at": { "type": "string", "format": "date-time" },
+        "uptime_seconds": { "type": "number", "minimum": 0 },
+        "restart_count": { "type": "integer", "minimum": 0 },
+        "ports_exposed": { "type": "boolean" }
+      }
+    },
+    "SystemMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostname",
+        "timestamp",
+        "uptime_seconds",
+        "cpu_percent",
+        "load_avg_1m",
+        "load_avg_5m",
+        "load_avg_15m",
+        "memory_used_bytes",
+        "memory_total_bytes",
+        "memory_percent",
+        "containers_total",
+        "containers_running",
+        "containers_unhealthy"
+      ],
+      "properties": {
+        "hostname": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "uptime_seconds": { "type": "number", "minimum": 0 },
+        "cpu_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "load_avg_1m": { "type": "number", "minimum": 0 },
+        "load_avg_5m": { "type": "number", "minimum": 0 },
+        "load_avg_15m": { "type": "number", "minimum": 0 },
+        "memory_used_bytes": { "type": "integer", "minimum": 0 },
+        "memory_total_bytes": { "type": "integer", "minimum": 0 },
+        "memory_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "containers_total": { "type": "integer", "minimum": 0 },
+        "containers_running": { "type": "integer", "minimum": 0 },
+        "containers_unhealthy": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "PigeonCoopHealthSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "checked_at", "metrics", "containers"],
+      "properties": {
+        "status": { "type": "string", "enum": ["nominal", "degraded", "critical"] },
+        "checked_at": { "type": "string", "format": "date-time" },
+        "metrics": { "$ref": "#/$defs/SystemMetrics" },
+        "containers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ContainerSummary" }
+        }
+      }
+    },
+    "ContainerLogsRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container"],
+      "properties": {
+        "container": { "type": "string", "minLength": 1 },
+        "tail": { "type": "integer", "minimum": 1, "maximum": 200, "default": 100 },
+        "since_seconds": { "type": "integer", "minimum": 1 },
+        "timestamps": { "type": "boolean", "default": true }
+      }
+    },
+    "ContainerLogsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container",
+        "container_id",
+        "lines",
+        "line_count",
+        "truncated",
+        "max_lines",
+        "fetched_at"
+      ],
+      "properties": {
+        "container": { "type": "string" },
+        "container_id": { "type": "string" },
+        "lines": { "type": "array", "items": { "type": "string" } },
+        "line_count": { "type": "integer", "minimum": 0 },
+        "truncated": { "type": "boolean" },
+        "max_lines": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "fetched_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ContainerRestartRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "reason"],
+      "properties": {
+        "container": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 60, "default": 10 }
+      }
+    },
+    "ContainerRestartResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container",
+        "container_id",
+        "restarted",
+        "previous_state",
+        "current_state",
+        "restarted_at"
+      ],
+      "properties": {
+        "container": { "type": "string" },
+        "container_id": { "type": "string" },
+        "restarted": { "type": "boolean" },
+        "previous_state": { "$ref": "#/$defs/ContainerState" },
+        "current_state": { "$ref": "#/$defs/ContainerState" },
+        "restarted_at": { "type": "string", "format": "date-time" },
+        "approval_id": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#1A2233"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </radialGradient>
+    <linearGradient id="neckSheen" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="52%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D076"/>
+      <stop offset="50%" stop-color="#D9A441"/>
+      <stop offset="100%" stop-color="#92681F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="218" stroke="url(#brass)" stroke-width="6" stroke-opacity="0.65"/>
+  <!-- Shoulders & slate plumage -->
+  <path d="M126 432 C136 336 184 294 256 294 C328 294 376 336 386 432 Z" fill="#334155"/>
+  <path d="M168 352 C192 308 224 292 256 292 C288 292 320 308 344 352 C320 382 288 394 256 394 C224 394 192 382 168 352 Z" fill="url(#neckSheen)" opacity="0.9"/>
+  <!-- Head -->
+  <ellipse cx="256" cy="212" rx="84" ry="88" fill="#475569"/>
+  <path d="M180 198 C192 146 226 126 256 126 C294 126 322 150 332 198 C312 168 286 154 256 154 C224 154 198 168 180 198 Z" fill="#64748B" opacity="0.55"/>
+  <!-- Eyes -->
+  <circle cx="222" cy="206" r="14" fill="#0B0D12"/>
+  <circle cx="218" cy="201" r="4.5" fill="#F8FAFC"/>
+  <circle cx="290" cy="206" r="14" fill="#0B0D12"/>
+  <circle cx="286" cy="201" r="4.5" fill="#F8FAFC"/>
+  <!-- Monocle -->
+  <circle cx="290" cy="206" r="28" fill="#D9A441" fill-opacity="0.12" stroke="url(#brass)" stroke-width="6"/>
+  <path d="M316 218 Q336 270 326 338" stroke="url(#brass)" stroke-width="4" stroke-dasharray="5 5" stroke-linecap="round"/>
+  <!-- Beak -->
+  <path d="M242 232 L256 260 L270 232 Q256 225 242 232 Z" fill="#D9A441"/>
+  <!-- Burgundy Bow Tie -->
+  <path d="M256 334 L208 308 L208 360 Z" fill="#991B1B"/>
+  <path d="M256 334 L304 308 L304 360 Z" fill="#7F1D1D"/>
+  <rect x="245" y="322" width="22" height="24" rx="6" fill="#B91C1C" stroke="#D9A441" stroke-width="2.5"/>
+</svg>

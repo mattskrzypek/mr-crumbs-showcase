@@ -1,0 +1,58 @@
+# =============================================================================
+# Mr. Crumbs — Standalone Scoped Docker Socket Proxy for PigeonCoop (Unraid)
+#
+# Deploy this 1-service stack on PigeonCoop (Unraid) so `mcp-pigeoncoop`
+# running on `pigeonpc` can monitor container health, fetch bounded logs, and
+# execute approval-gated container restarts over Tailscale.
+#
+# Security invariants:
+#   - Binds ONLY to PigeonCoop's Tailscale IP (`100.64.0.20:2375`) — NEVER
+#     expose port 2375 on `0.0.0.0` or your LAN interface.
+#   - Mounts `/var/run/docker.sock:ro` read-only.
+#   - Enables ONLY `CONTAINERS`, `INFO`, `VERSION`, `PING`, and `POST` (for
+#     approval-gated restarts). All dangerous Docker APIs (`EXEC`, `IMAGES`,
+#     `VOLUMES`, `NETWORKS`, `SWARM`, `SECRETS`, `SYSTEM`, etc.) are disabled.
+# =============================================================================
+
+name: mr-crumbs-pigeoncoop-proxy
+
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: mr-crumbs-docker-proxy
+    restart: unless-stopped
+    ports:
+      - "${PIGEONCOOP_TAILSCALE_IP:-100.64.0.20}:2375:2375"
+    environment:
+      - CONTAINERS=1
+      - INFO=1
+      - VERSION=1
+      - PING=1
+      # POST=1 is required only for approval-gated container restart via mcp-pigeoncoop.
+      # All other dangerous Docker APIs remain explicitly disabled (0).
+      - POST=1
+      - EXEC=0
+      - IMAGES=0
+      - VOLUMES=0
+      - NETWORKS=0
+      - SERVICES=0
+      - SWARM=0
+      - SECRETS=0
+      - SYSTEM=0
+      - AUTH=0
+      - BUILD=0
+      - COMMIT=0
+      - CONFIGS=0
+      - DISTRIBUTION=0
+      - NODES=0
+      - PLUGINS=0
+      - SESSION=0
+      - TASKS=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2375/_ping | grep -q OK"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

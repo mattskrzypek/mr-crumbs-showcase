@@ -1,0 +1,113 @@
+# =============================================================================
+# Hermes Agent Configuration — Mr. Crumbs
+# Mounted read-only to $HERMES_HOME/config.yaml
+# =============================================================================
+
+agent:
+  name: mr-crumbs
+  soul_file: /opt/data/SOUL.md
+  user_file: /opt/data/USER.md
+  memory_file: /opt/data/MEMORY.md
+  timezone: ${TZ:-America/New_York}
+
+# OpenAI-compatible HTTP/SSE API consumed by crumbs-web and hermes-live-voice
+api:
+  enabled: true
+  host: 0.0.0.0
+  port: ${HERMES_API_PORT:-8642}
+  openai_compatible: true
+  api_key: ${HERMES_API_KEY}
+  streaming:
+    sse: true
+    emit_tool_progress: true
+    tool_progress_event_name: hermes.tool.progress
+
+# Persistent memory (Markdown profiles + SQLite session & semantic store)
+memory:
+  enabled: true
+  markdown:
+    user_path: /opt/data/USER.md
+    memory_path: /opt/data/MEMORY.md
+  sqlite:
+    path: /opt/data/memory.sqlite
+    wal_mode: true
+    retain_sessions_days: 90
+
+# Gemini model routing: Flash for cron/triage/fast turns, Frontier for complex reasoning
+models:
+  provider: gemini
+  api_key: ${GEMINI_API_KEY}
+  default: ${HERMES_FLASH_MODEL:-gemini-3.8-flash}
+  routing:
+    triage:
+      model: ${HERMES_FLASH_MODEL:-gemini-3.8-flash}
+      temperature: 0.3
+      max_output_tokens: 2048
+    cron:
+      model: ${HERMES_FLASH_MODEL:-gemini-2.5-flash}
+      temperature: 0.3
+      max_output_tokens: 2048
+    voice:
+      model: ${HERMES_FLASH_MODEL:-gemini-2.5-flash}
+      temperature: 0.4
+      max_output_tokens: 512
+    frontier:
+      model: ${HERMES_FRONTIER_MODEL:-gemini-2.5-pro}
+      temperature: 0.2
+      max_output_tokens: 8192
+  escalation:
+    auto_escalate_to: frontier
+    triggers:
+      - multi_step_planning
+      - code_generation
+      - deep_diagnostics
+
+# All MCP servers are routed strictly through approval-gate (fail-closed policy proxy)
+mcp:
+  transport: http
+  default_timeout_seconds: 630 # Slightly above approval TTL so gated calls can complete
+  servers:
+    pigeoncoop:
+      url: ${APPROVAL_GATE_URL:-http://approval-gate:8700}/mcp/pigeoncoop
+      auth_header: X-Approval-Gate-Secret
+      auth_token: ${APPROVAL_GATE_SECRET}
+      description: PigeonCoop container health, metrics, bounded logs, and approval-gated restarts.
+    google-workspace:
+      url: ${APPROVAL_GATE_URL:-http://approval-gate:8700}/mcp/google-workspace
+      auth_header: X-Approval-Gate-Secret
+      auth_token: ${APPROVAL_GATE_SECRET}
+      description: Scoped Gmail, Google Calendar, and Google Drive access (writes gated).
+    agy-ultra:
+      url: ${APPROVAL_GATE_URL:-http://approval-gate:8700}/mcp/agy-ultra
+      auth_header: X-Approval-Gate-Secret
+      auth_token: ${APPROVAL_GATE_SECRET}
+      description: Antigravity CLI (Google AI Ultra) host bridge for deep coding, debugging, and pigeonpc/pigeoncoop maintenance (mutations gated).
+
+# Enabled toolsets per platform (enables Computer Use on both CLI and HTTP API server)
+platform_toolsets:
+  cli:
+    - hermes-cli
+    - computer_use
+  api_server:
+    - hermes-api-server
+    - computer_use
+
+# Computer Use subsystem (cua-driver) settings for KDE Plasma Wayland + XWayland
+computer_use:
+  native_wayland: false
+
+# Scheduled read-only briefing routines
+cron:
+  enabled: true
+  timezone: ${TZ:-America/New_York}
+  jobs:
+    - id: morning-briefing
+      schedule: "30 7 * * *"
+      model_route: cron
+      prompt_file: /home/hermes/.hermes/prompts/morning-briefing.md
+      read_only: true
+    - id: evening-digest
+      schedule: "30 20 * * *"
+      model_route: cron
+      prompt_file: /home/hermes/.hermes/prompts/evening-digest.md
+      read_only: true

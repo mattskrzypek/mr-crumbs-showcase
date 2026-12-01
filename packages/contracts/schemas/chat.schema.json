@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mr-crumbs.local/schemas/chat.schema.json",
+  "title": "Mr. Crumbs Chat, Tool Progress & Avatar State Contracts",
+  "$defs": {
+    "ChatRole": {
+      "type": "string",
+      "enum": ["system", "user", "assistant", "tool"]
+    },
+    "ChatMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "content"],
+      "properties": {
+        "role": { "$ref": "#/$defs/ChatRole" },
+        "content": { "type": "string" },
+        "name": { "type": "string" },
+        "tool_call_id": { "type": "string" }
+      }
+    },
+    "ChatCompletionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["messages"],
+      "properties": {
+        "model": { "type": "string" },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ChatMessage" }
+        },
+        "stream": { "type": "boolean" },
+        "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+        "max_tokens": { "type": "integer", "minimum": 1 },
+        "user": { "type": "string" },
+        "session_id": { "type": "string" },
+        "channel": { "type": "string", "enum": ["chat", "voice", "cron"] }
+      }
+    },
+    "ToolProgressStatus": {
+      "type": "string",
+      "enum": ["running", "awaiting_approval", "completed", "failed", "rejected"]
+    },
+    "HermesToolProgressEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "tool_call_id",
+        "tool_name",
+        "server",
+        "status",
+        "summary",
+        "started_at"
+      ],
+      "properties": {
+        "type": { "const": "hermes.tool.progress" },
+        "tool_call_id": { "type": "string", "minLength": 1 },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "server": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/ToolProgressStatus" },
+        "summary": { "type": "string" },
+        "approval_id": { "type": "string" },
+        "started_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": "string", "format": "date-time" },
+        "duration_ms": { "type": "number", "minimum": 0 }
+      }
+    },
+    "AvatarState": {
+      "type": "string",
+      "enum": ["idle", "thinking", "listening", "speaking", "awaiting_approval"]
+    }
+  }
+}

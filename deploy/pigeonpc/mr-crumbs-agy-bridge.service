@@ -1,0 +1,19 @@
+[Unit]
+Description=Mr. Crumbs Antigravity Ultra Host Bridge (mcp-agy-ultra)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/mr-crumbs/services/mcp-agy-ultra
+Environment=NODE_ENV=production
+Environment=PATH=/home/user/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/path/to/mr-crumbs/.env
+EnvironmentFile=-%h/.config/mr-crumbs/agy-bridge.env
+ExecStart=/usr/bin/node /path/to/mr-crumbs/services/mcp-agy-ultra/dist/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

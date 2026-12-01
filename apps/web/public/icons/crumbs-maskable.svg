@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="neckSheenM" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="52%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="brassM" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D076"/>
+      <stop offset="50%" stop-color="#D9A441"/>
+      <stop offset="100%" stop-color="#92681F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#0B0D12"/>
+  <circle cx="256" cy="256" r="184" stroke="url(#brassM)" stroke-width="6" stroke-opacity="0.7"/>
+  <path d="M150 404 C158 328 198 294 256 294 C314 294 354 328 362 404 Z" fill="#334155"/>
+  <path d="M184 342 C202 308 228 294 256 294 C284 294 310 308 328 342 C308 368 282 378 256 378 C230 378 204 368 184 342 Z" fill="url(#neckSheenM)" opacity="0.9"/>
+  <ellipse cx="256" cy="218" rx="72" ry="76" fill="#475569"/>
+  <circle cx="228" cy="214" r="12" fill="#0B0D12"/>
+  <circle cx="224" cy="210" r="4" fill="#F8FAFC"/>
+  <circle cx="284" cy="214" r="12" fill="#0B0D12"/>
+  <circle cx="280" cy="210" r="4" fill="#F8FAFC"/>
+  <circle cx="284" cy="214" r="24" fill="#D9A441" fill-opacity="0.14" stroke="url(#brassM)" stroke-width="5"/>
+  <path d="M244 236 L256 260 L268 236 Q256 230 244 236 Z" fill="#D9A441"/>
+  <path d="M256 324 L216 302 L216 346 Z" fill="#991B1B"/>
+  <path d="M256 324 L296 302 L296 346 Z" fill="#7F1D1D"/>
+  <rect x="247" y="314" width="18" height="20" rx="5" fill="#B91C1C" stroke="#D9A441" stroke-width="2"/>
+</svg>

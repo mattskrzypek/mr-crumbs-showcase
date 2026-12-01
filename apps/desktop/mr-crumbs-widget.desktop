@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Mr. Crumbs Widget
+GenericName=AI Butler Companion
+Comment=Second-monitor live voice, approvals, and PigeonCoop companion widget for Mr. Crumbs
+Exec=/path/to/mr-crumbs/apps/desktop/crumbs-widget.sh
+Icon=mr-crumbs
+Terminal=false
+Categories=Utility;Network;
+StartupNotify=true
+StartupWMClass=mr-crumbs-widget

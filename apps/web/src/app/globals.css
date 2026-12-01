@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-slate: #0b0d12;
+  --surface-1: #11151e;
+  --surface-2: #171c28;
+  --brass: #d9a441;
+  --emerald: #10b981;
+  --plum: #8b5cf6;
+}
+
+html,
+body {
+  background-color: #0b0d12;
+  color: #e6ebf5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Frameless transparent Electron desktop widget mode (/widget?transparent=1) */
+html.widget-transparent,
+body.widget-transparent {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.widget-drag-region {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.widget-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(217, 164, 65, 0.45);
+}
+
+/* ============================================================================
+   Mr. Crumbs Avatar — Strictly GPU-composited animations (transform & opacity)
+   ============================================================================ */
+
+@keyframes crumbs-breathe {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.018);
+  }
+}
+
+@keyframes crumbs-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  95%,
+  97% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes crumbs-thinking-tilt {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(-1px);
+  }
+  50% {
+    transform: rotate(-7deg) translateY(-2.5px);
+  }
+}
+
+@keyframes crumbs-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes crumbs-monocle-glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0.15;
+    transform: translateX(-6px) translateY(-6px);
+  }
+  82% {
+    opacity: 0.92;
+    transform: translateX(6px) translateY(6px);
+  }
+}
+
+@keyframes crumbs-listen-pulse {
+  0%,
+  100% {
+    transform: scale(0.98);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.9;
+  }
+}
+
+@keyframes crumbs-speak-wave {
+  0%,
+  100% {
+    transform: scale(0.97);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.95;
+  }
+}
+
+@keyframes crumbs-amber-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+.crumbs-anim-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: crumbs-breathe 4.4s ease-in-out infinite;
+}
+
+.crumbs-anim-blink {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: crumbs-blink 5.6s ease-in-out infinite;
+}
+
+.crumbs-anim-thinking-head {
+  transform-box: fill-box;
+  transform-origin: 50% 65%;
+  animation: crumbs-thinking-tilt 3.2s ease-in-out infinite;
+}
+
+.crumbs-anim-ring-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crumbs-ring-spin 6.5s linear infinite;
+}
+
+.crumbs-anim-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crumbs-monocle-glint 2.8s ease-in-out infinite;
+}
+
+.crumbs-anim-listen-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crumbs-listen-pulse 1.9s ease-in-out infinite;
+}
+
+.crumbs-anim-speak-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crumbs-speak-wave 1.15s ease-in-out infinite;
+}
+
+.crumbs-anim-amber-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crumbs-amber-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crumbs-anim-breathe,
+  .crumbs-anim-blink,
+  .crumbs-anim-thinking-head,
+  .crumbs-anim-ring-spin,
+  .crumbs-anim-glint,
+  .crumbs-anim-listen-halo,
+  .crumbs-anim-speak-ring,
+  .crumbs-anim-amber-ring {
+    animation: none !important;
+  }
+
+  .crumbs-anim-thinking-head {
+    transform: rotate(-5deg);
+  }
+
+  .crumbs-anim-blink {
+    opacity: 0 !important;
+  }
+}

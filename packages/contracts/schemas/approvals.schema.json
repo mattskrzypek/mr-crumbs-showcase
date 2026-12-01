@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mr-crumbs.local/schemas/approvals.schema.json",
+  "title": "Mr. Crumbs Approval Gate REST & Policy Contracts",
+  "$defs": {
+    "RiskLevel": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "ApprovalStatus": {
+      "type": "string",
+      "enum": ["pending", "approved", "rejected", "expired", "executed", "failed"]
+    },
+    "PolicyAction": {
+      "type": "string",
+      "enum": ["allow", "require_approval", "deny"]
+    },
+    "PolicyRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "server", "tool_pattern", "action", "risk_level", "description"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "server": { "type": "string", "minLength": 1 },
+        "tool_pattern": { "type": "string", "minLength": 1 },
+        "action": { "$ref": "#/$defs/PolicyAction" },
+        "risk_level": { "$ref": "#/$defs/RiskLevel" },
+        "ttl_seconds": { "type": "integer", "minimum": 30, "maximum": 3600 },
+        "description": { "type": "string" }
+      }
+    },
+    "ApprovalRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tool_call_id",
+        "server",
+        "tool_name",
+        "original_args",
+        "summary",
+        "risk_level",
+        "status",
+        "requested_by",
+        "created_at",
+        "expires_at"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "tool_call_id": { "type": "string", "minLength": 1 },
+        "server": { "type": "string", "minLength": 1 },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "original_args": { "type": "object" },
+        "edited_args": { "type": "object" },
+        "summary": { "type": "string" },
+        "risk_level": { "$ref": "#/$defs/RiskLevel" },
+        "status": { "$ref": "#/$defs/ApprovalStatus" },
+        "requested_by": { "type": "string" },
+        "session_id": { "type": "string" },
+        "channel": { "type": "string", "enum": ["chat", "voice", "cron"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "decided_at": { "type": "string", "format": "date-time" },
+        "decided_by": { "type": "string" },
+        "decision_reason": { "type": "string" },
+        "execution_result": {},
+        "execution_error": { "type": "string" }
+      }
+    },
+    "ApproveRequestBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "edited_args": { "type": "object" },
+        "note": { "type": "string" }
+      }
+    },
+    "RejectRequestBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": "string" }
+      }
+    },
+    "AuditLogEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "timestamp",
+        "event_type",
+        "server",
+        "tool_name",
+        "actor",
+        "status",
+        "risk_level",
+        "summary"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "tool_auto_allowed",
+            "tool_denied_by_policy",
+            "approval_requested",
+            "approval_approved",
+            "approval_rejected",
+            "approval_expired",
+            "tool_executed",
+            "tool_failed"
+          ]
+        },
+        "approval_id": { "type": "string" },
+        "server": { "type": "string" },
+        "tool_name": { "type": "string" },
+        "actor": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "expired",
+            "executed",
+            "failed",
+            "allowed",
+            "denied"
+          ]
+        },
+        "risk_level": { "$ref": "#/$defs/RiskLevel" },
+        "summary": { "type": "string" },
+        "metadata": { "type": "object" }
+      }
+    }
+  }
+}

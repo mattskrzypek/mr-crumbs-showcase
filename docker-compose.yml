@@ -1,0 +1,262 @@
+# =============================================================================
+# Mr. Crumbs — Production Docker Compose Stack (PigeonPC / CachyOS)
+#
+# Security invariants:
+#   - Loopback-only host ports (`127.0.0.1`) for `crumbs-web` and
+#     `hermes-live-voice` so host `tailscale serve` on `pigeonpc-1` terminates
+#     HTTPS/WSS and injects `Tailscale-User-Login`. ZERO public/LAN ports.
+#   - ZERO `/var/run/docker.sock` mounts anywhere in this stack.
+#     `mcp-pigeoncoop` monitors PigeonCoop (Unraid) remotely over Tailscale via
+#     a scoped `tecnativa/docker-socket-proxy` (`PIGEONCOOP_DOCKER_PROXY_URL`).
+#   - No destructive defaults; persistent state lives on named Docker volumes
+#     that survive `docker compose down` and upgrades. Never run `down -v`.
+# =============================================================================
+
+name: mr-crumbs
+
+networks:
+  crumbs-edge:
+    driver: bridge
+  crumbs-internal:
+    driver: bridge
+    internal: true
+
+# Named volumes for persistence (survive `docker compose down` / upgrades).
+# Never run `docker compose down -v`. Back up via `deploy/pigeonpc/backup.sh`.
+volumes:
+  hermes-data:
+    name: mr-crumbs-hermes-data
+  approval-data:
+    name: mr-crumbs-approval-data
+  google-mcp-data:
+    name: mr-crumbs-google-mcp-data
+
+services:
+  # ---------------------------------------------------------------------------
+  # Hermes Agent Runtime (NousResearch/hermes-agent)
+  # ---------------------------------------------------------------------------
+  hermes-agent:
+    image: nousresearch/hermes-agent:latest
+    container_name: mr-crumbs-hermes
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    environment:
+      - HERMES_HOME=/opt/data
+      - HERMES_UID=${HERMES_UID:-1000}
+      - HERMES_GID=${HERMES_GID:-1000}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GOOGLE_API_KEY=${GEMINI_API_KEY}
+      - HERMES_FLASH_MODEL=${HERMES_FLASH_MODEL:-gemini-3.8-flash}
+      - HERMES_FRONTIER_MODEL=${HERMES_FRONTIER_MODEL:-gemini-3.1-pro-preview}
+      - API_SERVER_ENABLED=true
+      - API_SERVER_HOST=0.0.0.0
+      - API_SERVER_PORT=${HERMES_API_PORT:-8642}
+      - API_SERVER_KEY=${HERMES_API_KEY}
+      - HERMES_API_PORT=${HERMES_API_PORT:-8642}
+      - HERMES_API_KEY=${HERMES_API_KEY}
+      - APPROVAL_GATE_URL=http://approval-gate:${APPROVAL_GATE_PORT:-8700}
+      - APPROVAL_GATE_SECRET=${APPROVAL_GATE_SECRET}
+      - DISPLAY=${DISPLAY:-:0}
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}
+      - XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-wayland}
+      - XDG_CURRENT_DESKTOP=${XDG_CURRENT_DESKTOP:-KDE}
+      - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/1000}
+      - DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/1000/bus}
+      - XAUTHORITY=${XAUTHORITY:-}
+      - TZ=${TZ:-America/New_York}
+    volumes:
+      - hermes-data:/opt/data
+      - ./hermes/SOUL.md:/opt/data/SOUL.md:ro
+      - ./hermes/USER.md:/opt/data/USER.md:ro
+      - ./hermes/config.yaml:/opt/data/config.yaml:ro
+      - ./hermes/prompts:/opt/data/prompts:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}:${XDG_RUNTIME_DIR:-/run/user/1000}:rw
+    depends_on:
+      approval-gate:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:${HERMES_API_PORT:-8642}/health >/dev/null 2>&1 || wget -qO- http://127.0.0.1:${HERMES_API_PORT:-8642}/health >/dev/null 2>&1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - crumbs-edge
+      - crumbs-internal
+
+  # ---------------------------------------------------------------------------
+  # Approval Gate (Human-in-the-Loop MCP Policy Proxy + REST API)
+  # ---------------------------------------------------------------------------
+  approval-gate:
+    build:
+      context: .
+      dockerfile: services/approval-gate/Dockerfile
+    container_name: mr-crumbs-approval-gate
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - APPROVAL_GATE_PORT=${APPROVAL_GATE_PORT:-8700}
+      - APPROVAL_GATE_SECRET=${APPROVAL_GATE_SECRET}
+      - APPROVAL_DEFAULT_TTL_SECONDS=${APPROVAL_DEFAULT_TTL_SECONDS:-600}
+      - APPROVAL_DB_PATH=${APPROVAL_DB_PATH:-/data/approvals.sqlite}
+      - MCP_PIGEONCOOP_URL=http://mcp-pigeoncoop:${MCP_PIGEONCOOP_PORT:-8720}
+      - MCP_GOOGLE_URL=http://mcp-google-workspace:${MCP_GOOGLE_PORT:-8730}
+      - MCP_AGY_ULTRA_URL=${MCP_AGY_ULTRA_URL:-unix:///run/mr-crumbs/agy-bridge.sock}
+      - TZ=${TZ:-America/New_York}
+    volumes:
+      - approval-data:/data
+      - ${HOME:-/home/user}/.config/mr-crumbs:/run/mr-crumbs
+    depends_on:
+      mcp-pigeoncoop:
+        condition: service_healthy
+      mcp-google-workspace:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.APPROVAL_GATE_PORT || 8700) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crumbs-edge
+      - crumbs-internal
+
+  # ---------------------------------------------------------------------------
+  # MCP Server: PigeonCoop Host & Container Ops (Remote over Tailscale)
+  # ---------------------------------------------------------------------------
+  mcp-pigeoncoop:
+    build:
+      context: .
+      dockerfile: services/mcp-pigeoncoop/Dockerfile
+    container_name: mr-crumbs-mcp-pigeoncoop
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - MCP_PIGEONCOOP_PORT=${MCP_PIGEONCOOP_PORT:-8720}
+      - DOCKER_PROXY_HOST=${PIGEONCOOP_DOCKER_PROXY_URL:-http://100.64.0.20:2375}
+      - PIGEONCOOP_MAX_LOG_LINES=${PIGEONCOOP_MAX_LOG_LINES:-200}
+      - TZ=${TZ:-America/New_York}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.MCP_PIGEONCOOP_PORT || 8720) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crumbs-edge
+      - crumbs-internal
+
+  # ---------------------------------------------------------------------------
+  # MCP Server: Google Workspace (Gmail, Calendar, Drive)
+  # ---------------------------------------------------------------------------
+  mcp-google-workspace:
+    build:
+      context: .
+      dockerfile: services/mcp-google-workspace/Dockerfile
+    container_name: mr-crumbs-mcp-google-workspace
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - MCP_GOOGLE_PORT=${MCP_GOOGLE_PORT:-8730}
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET}
+      - GOOGLE_OAUTH_REDIRECT_URI=${GOOGLE_OAUTH_REDIRECT_URI}
+      - GOOGLE_OAUTH_TOKEN_PATH=${GOOGLE_OAUTH_TOKEN_PATH:-/data/google-tokens.json}
+      - TZ=${TZ:-America/New_York}
+    volumes:
+      - google-mcp-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.MCP_GOOGLE_PORT || 8730) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crumbs-edge
+      - crumbs-internal
+
+  # ---------------------------------------------------------------------------
+  # Live Voice Sidecar (WebSocket /voice -> Gemini Live API + Hermes)
+  # Bound strictly to 127.0.0.1 for host `tailscale serve` (`/voice`).
+  # ---------------------------------------------------------------------------
+  hermes-live-voice:
+    build:
+      context: .
+      dockerfile: services/hermes-live-voice/Dockerfile
+    container_name: mr-crumbs-live-voice
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VOICE_PORT:-8710}:8710"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - VOICE_PORT=${VOICE_PORT:-8710}
+      - VOICE_IDLE_TIMEOUT_SECONDS=${VOICE_IDLE_TIMEOUT_SECONDS:-240}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_LIVE_MODEL=${GEMINI_LIVE_MODEL:-gemini-3.8-live}
+      - GEMINI_VOICE_NAME=${GEMINI_VOICE_NAME:-Orus}
+      - HERMES_API_URL=http://hermes-agent:${HERMES_API_PORT:-8642}
+      - HERMES_API_KEY=${HERMES_API_KEY}
+      - APPROVAL_GATE_URL=http://approval-gate:${APPROVAL_GATE_PORT:-8700}
+      - APPROVAL_GATE_SECRET=${APPROVAL_GATE_SECRET}
+      - HERMES_USER_MD_PATH=/app/hermes/USER.md
+      - TZ=${TZ:-America/New_York}
+    volumes:
+      - ./hermes/USER.md:/app/hermes/USER.md:ro
+    depends_on:
+      hermes-agent:
+        condition: service_healthy
+      approval-gate:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.VOICE_PORT || 8710) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - crumbs-edge
+      - crumbs-internal
+
+  # ---------------------------------------------------------------------------
+  # Next.js PWA (Chat, Avatar, Approval Drawer, Voice UI, PigeonCoop Health)
+  # Bound strictly to 127.0.0.1 for host `tailscale serve` (`/`).
+  # ---------------------------------------------------------------------------
+  crumbs-web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: mr-crumbs-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - PORT=${WEB_PORT:-3000}
+      - NEXT_PUBLIC_APP_NAME=${NEXT_PUBLIC_APP_NAME:-Mr. Crumbs}
+      - NEXT_PUBLIC_MOCK_MODE=${NEXT_PUBLIC_MOCK_MODE:-false}
+      - HERMES_API_URL=http://hermes-agent:${HERMES_API_PORT:-8642}
+      - HERMES_API_KEY=${HERMES_API_KEY}
+      - APPROVAL_GATE_URL=http://approval-gate:${APPROVAL_GATE_PORT:-8700}
+      - APPROVAL_GATE_SECRET=${APPROVAL_GATE_SECRET}
+      - VOICE_WS_INTERNAL_URL=ws://hermes-live-voice:${VOICE_PORT:-8710}/voice
+      - TS_ALLOWED_USERS=${TS_ALLOWED_USERS}
+      - TZ=${TZ:-America/New_York}
+    depends_on:
+      hermes-agent:
+        condition: service_healthy
+      approval-gate:
+        condition: service_healthy
+      hermes-live-voice:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - crumbs-edge
+      - crumbs-internal

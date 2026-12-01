@@ -1,0 +1,25 @@
+{
+  "name": "@mr-crumbs/approval-gate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Human-in-the-loop MCP policy proxy, SQLite approval queue, and immutable audit log for Mr. Crumbs",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "dependencies": {
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

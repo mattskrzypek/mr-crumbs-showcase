@@ -1,0 +1,42 @@
+# =============================================================================
+# Mr. Crumbs — Local Development Override
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# - `crumbs-web` and `hermes-live-voice` already bind strictly to 127.0.0.1 in
+#   `docker-compose.yml` for host `tailscale serve`.
+# - Exposes additional localhost-only (127.0.0.1) dev ports for direct
+#   inspection of internal services (`approval-gate`, `hermes-agent`, MCPs).
+# - Supports NEXT_PUBLIC_MOCK_MODE=true for offline/mock UI development.
+# =============================================================================
+
+services:
+  crumbs-web:
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_MOCK_MODE=${NEXT_PUBLIC_MOCK_MODE:-true}
+
+  hermes-live-voice:
+    environment:
+      - NODE_ENV=development
+
+  approval-gate:
+    environment:
+      - NODE_ENV=development
+    ports:
+      - "127.0.0.1:${APPROVAL_GATE_PORT:-8700}:8700"
+
+  hermes-agent:
+    ports:
+      - "127.0.0.1:${HERMES_API_PORT:-8642}:8642"
+
+  mcp-pigeoncoop:
+    environment:
+      - NODE_ENV=development
+    ports:
+      - "127.0.0.1:${MCP_PIGEONCOOP_PORT:-8720}:8720"
+
+  mcp-google-workspace:
+    environment:
+      - NODE_ENV=development
+    ports:
+      - "127.0.0.1:${MCP_GOOGLE_PORT:-8730}:8730"

@@ -1,0 +1,213 @@
+# =============================================================================
+# Mr. Crumbs Approval Gate — Policy Rules
+#
+# Security Philosophy: "Read freely, ask before acting externally."
+# Fail-Closed Guarantee: Any tool or server not explicitly matched by an `allow`
+# or `deny` rule defaults to `require_approval` (never auto-allow).
+# =============================================================================
+
+version: 1
+default_action: require_approval
+default_risk_level: high
+default_ttl_seconds: 600
+
+rules:
+  # ---------------------------------------------------------------------------
+  # PigeonCoop MCP — Read-only (Auto-Allow)
+  # ---------------------------------------------------------------------------
+  - id: pigeoncoop-list-containers
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_list_containers
+    action: allow
+    risk_level: low
+    description: List PigeonCoop Docker containers and their health status (read-only).
+
+  - id: pigeoncoop-health-snapshot
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_health_snapshot
+    action: allow
+    risk_level: low
+    description: Read PigeonCoop host metrics and container health snapshot (read-only).
+
+  - id: pigeoncoop-container-logs
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_container_logs
+    action: allow
+    risk_level: low
+    description: Read bounded tail logs for a PigeonCoop container (read-only).
+
+  - id: pigeoncoop-inspect-container
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_inspect_container
+    action: allow
+    risk_level: low
+    description: Inspect a PigeonCoop container state, mounts, health, and redacted env keys (read-only).
+
+  # ---------------------------------------------------------------------------
+  # PigeonCoop MCP — Mutating / Operational (Require Human Approval)
+  # ---------------------------------------------------------------------------
+  - id: pigeoncoop-restart-container
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_restart_container
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 600
+    description: Restart a container on PigeonCoop; may interrupt active services.
+
+  - id: pigeoncoop-start-container
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_start_container
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 600
+    description: Start a stopped container on PigeonCoop for maintenance.
+
+  - id: pigeoncoop-stop-container
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_stop_container
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 600
+    description: Stop a running container on PigeonCoop for maintenance; interrupts service.
+
+  - id: pigeoncoop-remove-container
+    server: pigeoncoop
+    tool_pattern: pigeoncoop_remove_container
+    action: require_approval
+    risk_level: critical
+    ttl_seconds: 300
+    description: Gracefully stop and remove a Docker container on PigeonCoop (volumes are strictly preserved).
+
+  # ---------------------------------------------------------------------------
+  # Google Workspace MCP — Read-only (Auto-Allow)
+  # ---------------------------------------------------------------------------
+  - id: gmail-list-messages
+    server: google-workspace
+    tool_pattern: gmail_list_messages
+    action: allow
+    risk_level: low
+    description: List or search Gmail message headers/snippets (read-only).
+
+  - id: gmail-get-message
+    server: google-workspace
+    tool_pattern: gmail_get_message
+    action: allow
+    risk_level: low
+    description: Read full contents of a specific Gmail message (read-only).
+
+  - id: calendar-list-events
+    server: google-workspace
+    tool_pattern: calendar_list_events
+    action: allow
+    risk_level: low
+    description: List Google Calendar events within a time window (read-only).
+
+  - id: drive-search-files
+    server: google-workspace
+    tool_pattern: drive_search_files
+    action: allow
+    risk_level: low
+    description: Search Google Drive files by query (read-only).
+
+  - id: drive-get-file-metadata
+    server: google-workspace
+    tool_pattern: drive_get_file_metadata
+    action: allow
+    risk_level: low
+    description: Fetch Google Drive file metadata (read-only).
+
+  # ---------------------------------------------------------------------------
+  # Google Workspace MCP — Mutating / External Actions (Require Human Approval)
+  # ---------------------------------------------------------------------------
+  - id: gmail-send-message
+    server: google-workspace
+    tool_pattern: gmail_send_message
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 600
+    description: Send an email externally via Gmail.
+
+  - id: gmail-create-draft
+    server: google-workspace
+    tool_pattern: gmail_create_draft
+    action: require_approval
+    risk_level: medium
+    ttl_seconds: 600
+    description: Create a Gmail draft message.
+
+  - id: gmail-delete-message
+    server: google-workspace
+    tool_pattern: gmail_delete_message
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 300
+    description: Move a Gmail message to trash or delete it.
+
+  - id: calendar-create-event
+    server: google-workspace
+    tool_pattern: calendar_create_event
+    action: require_approval
+    risk_level: medium
+    ttl_seconds: 600
+    description: Create a Google Calendar event (may notify external attendees).
+
+  - id: calendar-update-event
+    server: google-workspace
+    tool_pattern: calendar_update_event
+    action: require_approval
+    risk_level: medium
+    ttl_seconds: 600
+    description: Modify an existing Google Calendar event.
+
+  - id: calendar-delete-event
+    server: google-workspace
+    tool_pattern: calendar_delete_event
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 600
+    description: Delete an existing Google Calendar event.
+
+  - id: drive-share-file
+    server: google-workspace
+    tool_pattern: drive_share_file
+    action: require_approval
+    risk_level: critical
+    ttl_seconds: 300
+    description: Share a Google Drive file or alter sharing permissions.
+
+  - id: drive-delete-file
+    server: google-workspace
+    tool_pattern: drive_delete_file
+    action: require_approval
+    risk_level: critical
+    ttl_seconds: 300
+    description: Delete or trash a Google Drive file.
+
+  # ---------------------------------------------------------------------------
+  # Antigravity Ultra Host Bridge (agy-ultra) — Google AI Ultra Delegation
+  # ---------------------------------------------------------------------------
+  - id: agy-ultra-ask
+    server: agy-ultra
+    tool_pattern: ultra_ask
+    action: allow
+    risk_level: low
+    description: Read-only codebase analysis, diagnostics, or PigeonCoop/PigeonPC Q&A via Antigravity CLI (Google AI Ultra, --mode plan).
+
+  - id: agy-ultra-run-task
+    server: agy-ultra
+    tool_pattern: ultra_run_task
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 600
+    description: Mutating coding, debugging, or host maintenance task on pigeonpc/pigeoncoop via Antigravity CLI (Google AI Ultra, --mode auto).
+
+  # ---------------------------------------------------------------------------
+  # Explicit Fail-Closed Catch-All
+  # ---------------------------------------------------------------------------
+  - id: fallback-fail-closed
+    server: "*"
+    tool_pattern: "*"
+    action: require_approval
+    risk_level: high
+    ttl_seconds: 600
+    description: "Fail-closed catch-all: any unknown or unmapped tool requires explicit human approval."

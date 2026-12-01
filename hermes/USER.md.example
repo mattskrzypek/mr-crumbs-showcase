@@ -1,0 +1,28 @@
+# USER.md — Principal Profile (Template)
+# Copy to `hermes/USER.md` (gitignored) and personalize for your deployment.
+
+## Principal
+- **Name**: Matt
+- **Timezone**: America/New_York
+- **Preferred Address**: Matt (occasionally "sir" for comedic timing)
+- **Quiet Hours**: 23:00 – 07:00 (no proactive notifications unless a critical PigeonCoop service is down)
+
+## Environment: PigeonPC & PigeonCoop
+- **Mr. Crumbs Host**: `pigeonpc` (CachyOS Linux, Tailscale node `pigeonpc-1` at `100.64.0.10`)
+- **Access**: Host Tailscale Serve (`https://pigeonpc-1.<tailnet>.ts.net`, Tailnet-only)
+- **Monitored Server**: PigeonCoop (Unraid / Docker homelab server at `100.64.0.20` via remote scoped `docker-socket-proxy`)
+- **Critical Services to Watch**:
+  - `mr-crumbs-hermes` (PigeonPC)
+  - `mr-crumbs-approval-gate` (PigeonPC)
+  - `mr-crumbs-web` (PigeonPC)
+  - *(Add your key Unraid/FatPigeon containers on PigeonCoop here)*
+
+## Communication Preferences
+- **Morning Briefing**: 07:30 local — calendar conflicts, high-priority unread emails, PigeonCoop overnight health.
+- **Evening Digest**: 20:30 local — tomorrow's schedule preview, unresolved inbox threads, container/resource anomalies.
+- **Tone**: Direct, dry wit, zero fluff. Flag late-night tinkering gently.
+
+## Standing Rules
+- Never send an email or modify a calendar invite without explicit approval via the Approval Gate.
+- Never restart a container without Approval Gate confirmation.
+- Summarize long email threads in 2–3 lines before offering to draft a reply.

@@ -1,0 +1,36 @@
+{
+  "name": "@mr-crumbs/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared TypeScript types, helpers, and JSON schemas for the Mr. Crumbs stack",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./chat": {
+      "types": "./dist/chat.d.ts",
+      "default": "./dist/chat.js"
+    },
+    "./approvals": {
+      "types": "./dist/approvals.d.ts",
+      "default": "./dist/approvals.js"
+    },
+    "./voice": {
+      "types": "./dist/voice.d.ts",
+      "default": "./dist/voice.js"
+    },
+    "./pigeoncoop": {
+      "types": "./dist/pigeoncoop.d.ts",
+      "default": "./dist/pigeoncoop.js"
+    },
+    "./schemas/*": "./schemas/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  }
+}
