@@ -256,7 +256,7 @@ describe('mcp-agy-ultra HTTP server', () => {
         method: 'tools/call',
         params: {
           name: 'ultra_ask',
-          arguments: { prompt: 'Check PigeonCoop compose healthcheck', cwd: allowedRoot },
+          arguments: { prompt: 'Check Homeserver compose healthcheck', cwd: allowedRoot },
         },
       }),
     });

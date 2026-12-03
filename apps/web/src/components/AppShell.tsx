@@ -41,7 +41,7 @@ const NAV_ITEMS: Array<{
   { id: 'briefing', label: 'Morning Briefing', shortLabel: 'Briefing', icon: Sparkles },
   { id: 'chat', label: 'Chat', shortLabel: 'Chat', icon: MessageSquare },
   { id: 'approvals', label: 'Approvals', shortLabel: 'Approvals', icon: ShieldAlert },
-  { id: 'coop', label: 'PigeonCoop', shortLabel: 'Coop', icon: Server },
+  { id: 'coop', label: 'Homeserver', shortLabel: 'Coop', icon: Server },
   { id: 'cron', label: 'Cron Routines', shortLabel: 'Cron', icon: CalendarClock },
   { id: 'memory', label: 'Memory Inspector', shortLabel: 'Memory', icon: BookOpen },
 ];
@@ -65,7 +65,7 @@ export function AppShell({
               Mr. Crumbs
             </p>
             <p className="truncate font-mono text-[11px] text-slate-400">
-              PigeonCoop Butler
+              Homeserver Butler
             </p>
           </div>
         </div>
@@ -124,7 +124,7 @@ export function AppShell({
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-[11px] font-medium text-[#6EE7B7]">
               <Lock className="h-3 w-3" />
-              Tailscale Private · PigeonPC
+              Tailscale Private · Workstation
             </span>
           </div>
 

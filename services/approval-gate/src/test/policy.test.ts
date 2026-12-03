@@ -12,20 +12,20 @@ const POLICY_PATH = resolve(__dirname, '..', '..', 'policy.yaml');
 describe('PolicyEngine', () => {
   const engine = PolicyEngine.fromFile(POLICY_PATH, 600);
 
-  it('auto-allows read-only PigeonCoop tools', () => {
+  it('auto-allows read-only Homeserver tools', () => {
     for (const tool of [
-      'pigeoncoop_list_containers',
-      'pigeoncoop_health_snapshot',
-      'pigeoncoop_container_logs',
+      'homeserver_list_containers',
+      'homeserver_health_snapshot',
+      'homeserver_container_logs',
     ]) {
-      const res = engine.evaluate('pigeoncoop', tool);
+      const res = engine.evaluate('homeserver', tool);
       assert.equal(res.action, 'allow', `${tool} should be auto-allowed`);
       assert.equal(res.risk_level, 'low');
     }
   });
 
-  it('normalizes server aliases (mcp-pigeoncoop, mcp-google-workspace, google, mcp-agy-ultra, ultra)', () => {
-    assert.equal(engine.evaluate('mcp-pigeoncoop', 'pigeoncoop_list_containers').action, 'allow');
+  it('normalizes server aliases (mcp-homeserver, mcp-google-workspace, google, mcp-agy-ultra, ultra)', () => {
+    assert.equal(engine.evaluate('mcp-homeserver', 'homeserver_list_containers').action, 'allow');
     assert.equal(engine.evaluate('mcp-google-workspace', 'gmail_list_messages').action, 'allow');
     assert.equal(engine.evaluate('google', 'calendar_list_events').action, 'allow');
     assert.equal(engine.evaluate('mcp-agy-ultra', 'ultra_ask').action, 'allow');
@@ -49,7 +49,7 @@ describe('PolicyEngine', () => {
 
   it('requires approval for mutating/external tools with explicit risk levels', () => {
     const cases: Array<[string, string, string]> = [
-      ['pigeoncoop', 'pigeoncoop_restart_container', 'high'],
+      ['homeserver', 'homeserver_restart_container', 'high'],
       ['google-workspace', 'gmail_send_message', 'high'],
       ['google-workspace', 'gmail_create_draft', 'medium'],
       ['google-workspace', 'calendar_create_event', 'medium'],
@@ -67,7 +67,7 @@ describe('PolicyEngine', () => {
   });
 
   it('fails closed (require_approval) for unknown tools and unknown servers', () => {
-    const unknownTool = engine.evaluate('pigeoncoop', 'pigeoncoop_exec_shell');
+    const unknownTool = engine.evaluate('homeserver', 'homeserver_exec_shell');
     assert.equal(unknownTool.action, 'require_approval');
     assert.equal(unknownTool.risk_level, 'high');
 
@@ -81,14 +81,14 @@ describe('PolicyEngine', () => {
 version: 1
 rules:
   - id: only-read
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_list_containers
+    server: homeserver
+    tool_pattern: homeserver_list_containers
     action: allow
     risk_level: low
     description: Read containers
 `);
-    assert.equal(minimal.evaluate('pigeoncoop', 'pigeoncoop_list_containers').action, 'allow');
-    const unmapped = minimal.evaluate('pigeoncoop', 'pigeoncoop_delete_everything');
+    assert.equal(minimal.evaluate('homeserver', 'homeserver_list_containers').action, 'allow');
+    const unmapped = minimal.evaluate('homeserver', 'homeserver_delete_everything');
     assert.equal(unmapped.action, 'require_approval');
     assert.equal(unmapped.matched_rule_id, 'system-fail-closed-default');
   });

@@ -15,14 +15,14 @@ import {
 import type {
   ApprovalRequest,
   AvatarState,
-  PigeonCoopHealthSnapshot,
+  HomeserverHealthSnapshot,
 } from '@/lib/contracts';
 import { CrumbsAvatar } from './CrumbsAvatar';
 
 interface MorningBriefingViewProps {
   avatarState: AvatarState;
   approvals: ApprovalRequest[];
-  coopHealth: PigeonCoopHealthSnapshot | null;
+  coopHealth: HomeserverHealthSnapshot | null;
   onNavigate: (tab: 'chat' | 'approvals' | 'coop' | 'cron' | 'memory') => void;
 }
 
@@ -61,7 +61,7 @@ export function MorningBriefingView({
                 Morning Briefing · 07:30 ET
               </span>
               <span className="font-mono text-[11px] text-slate-400">
-                PigeonCoop · Tailnet Private
+                Homeserver · Tailnet Private
               </span>
             </div>
 
@@ -82,7 +82,7 @@ export function MorningBriefingView({
                   showing a stalled thumbnail queue.
                 </>
               ) : (
-                <>every PigeonCoop container reporting nominal with zero exposed host ports.</>
+                <>every Homeserver container reporting nominal with zero exposed host ports.</>
               )}
             </p>
 
@@ -139,7 +139,7 @@ export function MorningBriefingView({
                 </span>
               </div>
               <p className="mt-1 text-slate-400">
-                Static /29 IP allocation renewal for PigeonCoop. Draft reply held in Approval Gate.
+                Static /29 IP allocation renewal for Homeserver. Draft reply held in Approval Gate.
               </p>
             </li>
             <li className="rounded-xl border border-white/[0.06] bg-[#171C28]/75 p-3">
@@ -186,7 +186,7 @@ export function MorningBriefingView({
             <li className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-[#171C28]/75 p-3">
               <span className="font-mono text-[11px] text-slate-400">17:00</span>
               <div>
-                <p className="font-medium text-slate-100">Deep Work: PigeonCoop Automation</p>
+                <p className="font-medium text-slate-100">Deep Work: Homeserver Automation</p>
                 <p className="text-slate-400">Focus block · 60 min</p>
               </div>
             </li>
@@ -199,7 +199,7 @@ export function MorningBriefingView({
             <div className="flex items-center justify-between">
               <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-slate-100">
                 <Server className="h-4 w-4 text-[#A855F7]" />
-                PigeonCoop Glance
+                Homeserver Glance
               </h2>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${

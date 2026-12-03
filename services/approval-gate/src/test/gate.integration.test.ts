@@ -74,14 +74,14 @@ async function createHarness(options: { secret?: string; defaultTtlSeconds?: num
   const calls: UpstreamCallRecord[] = [];
   let currentTimeMs = Date.parse('2026-12-01T12:00:00.000Z');
 
-  const mockPigeoncoop = await startMockUpstream('pigeoncoop', calls);
+  const mockHomeserver = await startMockUpstream('homeserver', calls);
   const mockGoogle = await startMockUpstream('google-workspace', calls);
 
   const policy = PolicyEngine.fromFile(POLICY_PATH, options.defaultTtlSeconds ?? 600);
   const store = new ApprovalStore(':memory:');
   const upstream = new HttpUpstreamExecutor({
     servers: {
-      pigeoncoop: mockPigeoncoop.url,
+      homeserver: mockHomeserver.url,
       'google-workspace': mockGoogle.url,
     },
   });
@@ -112,7 +112,7 @@ async function createHarness(options: { secret?: string; defaultTtlSeconds?: num
       gate.stop();
       await Promise.all([
         new Promise<void>((r) => appServer.close(() => r())),
-        new Promise<void>((r) => mockPigeoncoop.server.close(() => r())),
+        new Promise<void>((r) => mockHomeserver.server.close(() => r())),
         new Promise<void>((r) => mockGoogle.server.close(() => r())),
       ]);
       store.close();
@@ -168,14 +168,14 @@ describe('Approval Gate Integration', () => {
   it('auto-allows read-only tools immediately and records them in the audit log', async () => {
     harness = await createHarness();
 
-    const callRes = await fetch(`${harness.baseUrl}/mcp/pigeoncoop/call`, {
+    const callRes = await fetch(`${harness.baseUrl}/mcp/homeserver/call`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
       },
       body: JSON.stringify({
-        tool_name: 'pigeoncoop_list_containers',
+        tool_name: 'homeserver_list_containers',
         args: { include_stopped: false },
         requested_by: 'hermes-agent',
       }),
@@ -186,7 +186,7 @@ describe('Approval Gate Integration', () => {
     assert.equal(payload.status, 'executed');
     assert.equal(payload.policy_action, 'allow');
     assert.equal(harness.calls.length, 1);
-    assert.equal(harness.calls[0]?.tool_name, 'pigeoncoop_list_containers');
+    assert.equal(harness.calls[0]?.tool_name, 'homeserver_list_containers');
 
     // Verify audit log recorded tool_auto_allowed
     const auditRes = await fetch(`${harness.baseUrl}/api/approvals/audit?event_type=tool_auto_allowed`, {
@@ -195,21 +195,21 @@ describe('Approval Gate Integration', () => {
     assert.equal(auditRes.status, 200);
     const audit = (await auditRes.json()) as ListAuditResponse;
     assert.equal(audit.total, 1);
-    assert.equal(audit.entries[0]?.tool_name, 'pigeoncoop_list_containers');
+    assert.equal(audit.entries[0]?.tool_name, 'homeserver_list_containers');
     assert.equal(audit.entries[0]?.status, 'allowed');
   });
 
   it('blocks write tools in SQLite until approved, then executes upstream and audits lifecycle', async () => {
     harness = await createHarness();
 
-    const callRes = await fetch(`${harness.baseUrl}/mcp/pigeoncoop/call`, {
+    const callRes = await fetch(`${harness.baseUrl}/mcp/homeserver/call`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
       },
       body: JSON.stringify({
-        tool_name: 'pigeoncoop_restart_container',
+        tool_name: 'homeserver_restart_container',
         args: { container_name: 'plex' },
         summary: 'Restart plex container',
         channel: 'chat',
@@ -236,7 +236,7 @@ describe('Approval Gate Integration', () => {
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
-        'Tailscale-User-Login': 'matt@pigeoncoop.ts.net',
+        'Tailscale-User-Login': 'matt@homelab.example',
       },
       body: JSON.stringify({ note: 'Go ahead, restart plex' }),
     });
@@ -244,7 +244,7 @@ describe('Approval Gate Integration', () => {
     assert.equal(approveRes.status, 200);
     const approved = (await approveRes.json()) as ApproveResponse;
     assert.equal(approved.approval.status, 'executed');
-    assert.equal(approved.approval.decided_by, 'matt@pigeoncoop.ts.net');
+    assert.equal(approved.approval.decided_by, 'matt@homelab.example');
     assert.equal(approved.approval.decision_reason, 'Go ahead, restart plex');
     assert.equal(harness.calls.length, 1);
     assert.deepEqual(harness.calls[0]?.args, { container_name: 'plex' });
@@ -297,7 +297,7 @@ describe('Approval Gate Integration', () => {
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
-        'Tailscale-User-Login': 'matt@pigeoncoop.ts.net',
+        'Tailscale-User-Login': 'matt@homelab.example',
       },
       body: JSON.stringify({
         edited_args: editedArgs,
@@ -342,7 +342,7 @@ describe('Approval Gate Integration', () => {
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
-        'Tailscale-User-Login': 'matt@pigeoncoop.ts.net',
+        'Tailscale-User-Login': 'matt@homelab.example',
       },
       body: JSON.stringify({ reason: 'Do not share externally' }),
     });
@@ -369,14 +369,14 @@ describe('Approval Gate Integration', () => {
   it('expires pending requests past TTL (fail-closed) and blocks late approval', async () => {
     harness = await createHarness({ defaultTtlSeconds: 600 });
 
-    const callRes = await fetch(`${harness.baseUrl}/mcp/pigeoncoop/call`, {
+    const callRes = await fetch(`${harness.baseUrl}/mcp/homeserver/call`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
       },
       body: JSON.stringify({
-        tool_name: 'pigeoncoop_restart_container',
+        tool_name: 'homeserver_restart_container',
         args: { container_name: 'sonarr' },
       }),
     });
@@ -421,14 +421,14 @@ describe('Approval Gate Integration', () => {
   it('fails closed (require_approval) for unknown/unmapped tools', async () => {
     harness = await createHarness();
 
-    const callRes = await fetch(`${harness.baseUrl}/mcp/pigeoncoop/call`, {
+    const callRes = await fetch(`${harness.baseUrl}/mcp/homeserver/call`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
       },
       body: JSON.stringify({
-        tool_name: 'pigeoncoop_unmapped_dangerous_action',
+        tool_name: 'homeserver_unmapped_dangerous_action',
         args: { force: true },
       }),
     });
@@ -445,14 +445,14 @@ describe('Approval Gate Integration', () => {
     harness = await createHarness();
 
     // Start long-poll MCP call without awaiting yet
-    const waitCallPromise = fetch(`${harness.baseUrl}/mcp/pigeoncoop/call?wait=true`, {
+    const waitCallPromise = fetch(`${harness.baseUrl}/mcp/homeserver/call?wait=true`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
       },
       body: JSON.stringify({
-        tool_name: 'pigeoncoop_restart_container',
+        tool_name: 'homeserver_restart_container',
         args: { container_name: 'radarr' },
       }),
     });
@@ -478,7 +478,7 @@ describe('Approval Gate Integration', () => {
       headers: {
         'content-type': 'application/json',
         'X-Approval-Secret': harness.secret,
-        'Tailscale-User-Login': 'matt@pigeoncoop.ts.net',
+        'Tailscale-User-Login': 'matt@homelab.example',
       },
       body: JSON.stringify({}),
     });

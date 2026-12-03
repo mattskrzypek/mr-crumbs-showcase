@@ -34,7 +34,7 @@ export const AGY_ULTRA_TOOLS: readonly AgyUltraToolDefinition[] = [
   {
     name: 'ultra_ask',
     description:
-      'Run read-only codebase analysis, diagnostics, or PigeonCoop/PigeonPC Q&A via Antigravity CLI (Google AI Ultra, --mode plan).',
+      'Run read-only codebase analysis, diagnostics, or Homeserver/Workstation Q&A via Antigravity CLI (Google AI Ultra, --mode plan).',
     readOnly: true,
     riskLevel: 'low',
     inputSchema: {
@@ -61,7 +61,7 @@ export const AGY_ULTRA_TOOLS: readonly AgyUltraToolDefinition[] = [
   {
     name: 'ultra_run_task',
     description:
-      'Run a mutating coding, debugging, or host maintenance task on pigeonpc/pigeoncoop via Antigravity CLI (Google AI Ultra, --mode auto). Requires explicit human approval.',
+      'Run a mutating coding, debugging, or host maintenance task on workstation/homeserver via Antigravity CLI (Google AI Ultra, --mode auto). Requires explicit human approval.',
     readOnly: false,
     riskLevel: 'high',
     inputSchema: {

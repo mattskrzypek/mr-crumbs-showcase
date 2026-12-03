@@ -145,13 +145,13 @@ export class MockVoiceBridge implements VoiceUpstreamBridge {
 
     const isApprovalTurn = this.turnCounter % 2 === 0;
     const userUtterance = isApprovalTurn
-      ? 'Restart immich-server on PigeonCoop.'
-      : 'How is PigeonCoop looking this morning?';
+      ? 'Restart immich-server on Homeserver.'
+      : 'How is Homeserver looking this morning?';
 
     this.callbacks.onTranscriptFinal('user', `${turnId}-user`, userUtterance);
     this.callbacks.onAvatarState('thinking', 'processing_user_turn');
 
-    const toolName = isApprovalTurn ? 'pigeoncoop_restart_container' : 'pigeoncoop_health';
+    const toolName = isApprovalTurn ? 'homeserver_restart_container' : 'homeserver_health';
     const toolArgs: Record<string, unknown> = isApprovalTurn
       ? { container: 'immich-server', reason: 'Requested via Live Voice' }
       : {};

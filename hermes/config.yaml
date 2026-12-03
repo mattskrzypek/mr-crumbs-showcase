@@ -67,11 +67,11 @@ mcp:
   transport: http
   default_timeout_seconds: 630 # Slightly above approval TTL so gated calls can complete
   servers:
-    pigeoncoop:
-      url: ${APPROVAL_GATE_URL:-http://approval-gate:8700}/mcp/pigeoncoop
+    homeserver:
+      url: ${APPROVAL_GATE_URL:-http://approval-gate:8700}/mcp/homeserver
       auth_header: X-Approval-Gate-Secret
       auth_token: ${APPROVAL_GATE_SECRET}
-      description: PigeonCoop container health, metrics, bounded logs, and approval-gated restarts.
+      description: Homeserver container health, metrics, bounded logs, and approval-gated restarts.
     google-workspace:
       url: ${APPROVAL_GATE_URL:-http://approval-gate:8700}/mcp/google-workspace
       auth_header: X-Approval-Gate-Secret
@@ -81,7 +81,7 @@ mcp:
       url: ${APPROVAL_GATE_URL:-http://approval-gate:8700}/mcp/agy-ultra
       auth_header: X-Approval-Gate-Secret
       auth_token: ${APPROVAL_GATE_SECRET}
-      description: Antigravity CLI (Google AI Ultra) host bridge for deep coding, debugging, and pigeonpc/pigeoncoop maintenance (mutations gated).
+      description: Antigravity CLI (Google AI Ultra) host bridge for deep coding, debugging, and workstation/homeserver maintenance (mutations gated).
 
 # Enabled toolsets per platform (enables Computer Use on both CLI and HTTP API server)
 platform_toolsets:

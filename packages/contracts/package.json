@@ -23,9 +23,9 @@
       "types": "./dist/voice.d.ts",
       "default": "./dist/voice.js"
     },
-    "./pigeoncoop": {
-      "types": "./dist/pigeoncoop.d.ts",
-      "default": "./dist/pigeoncoop.js"
+    "./homeserver": {
+      "types": "./dist/homeserver.d.ts",
+      "default": "./dist/homeserver.js"
     },
     "./schemas/*": "./schemas/*"
   },

@@ -21,7 +21,7 @@ ln -sf /path/to/MrCrumbs/apps/desktop/crumbs-cli.sh ~/.local/bin/crumbs
 
 ```bash
 crumbs status
-crumbs ask "How is PigeonCoop looking this morning?"
+crumbs ask "How is Homeserver looking this morning?"
 crumbs approvals
 crumbs approve apr-1234 "Looks good"
 crumbs reject apr-1234 "Wait until after backup"

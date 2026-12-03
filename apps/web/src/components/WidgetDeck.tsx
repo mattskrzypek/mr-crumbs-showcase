@@ -24,7 +24,7 @@ import {
   type ApprovalRequest,
   type AvatarState,
   type HermesToolProgressEvent,
-  type PigeonCoopHealthSnapshot,
+  type HomeserverHealthSnapshot,
   type RiskLevel,
   type VoiceTranscriptEntry,
 } from '@/lib/contracts';
@@ -81,8 +81,8 @@ export function WidgetDeck() {
   // Live local clock (client-only initialization to avoid SSR hydration mismatch)
   const [clock, setClock] = useState<ClockDisplay>({ time: '--:--', date: '' });
 
-  // PigeonCoop health pill state
-  const [coopHealth, setCoopHealth] = useState<PigeonCoopHealthSnapshot | null>(null);
+  // Homeserver health pill state
+  const [coopHealth, setCoopHealth] = useState<HomeserverHealthSnapshot | null>(null);
   const [coopStatus, setCoopStatus] = useState<'loading' | 'ok' | 'error'>('loading');
 
   // Voice session state
@@ -154,15 +154,15 @@ export function WidgetDeck() {
     return () => clearInterval(id);
   }, []);
 
-  // --- Poll PigeonCoop health (every 30s) ---
+  // --- Poll Homeserver health (every 30s) ---
   const fetchCoopHealth = useCallback(async () => {
     try {
-      const res = await fetch('/api/pigeoncoop/health', { cache: 'no-store' });
+      const res = await fetch('/api/homeserver/health', { cache: 'no-store' });
       if (!res.ok) {
         setCoopStatus('error');
         return;
       }
-      const data = (await res.json()) as PigeonCoopHealthSnapshot;
+      const data = (await res.json()) as HomeserverHealthSnapshot;
       if (data && data.metrics) {
         setCoopHealth(data);
         setCoopStatus('ok');
@@ -544,11 +544,11 @@ export function WidgetDeck() {
           </div>
 
           <div className="widget-no-drag flex items-center gap-1.5">
-            {/* PigeonCoop Status Pill */}
+            {/* Homeserver Status Pill */}
             <button
               type="button"
               onClick={() => void fetchCoopHealth()}
-              title="Refresh PigeonCoop container health"
+              title="Refresh Homeserver container health"
               className={`widget-no-drag inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium transition-colors ${
                 coopStatus === 'error'
                   ? 'border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'

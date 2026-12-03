@@ -1,6 +1,6 @@
 /**
  * Local mirror of `packages/contracts/src/*` for self-contained Next.js standalone builds.
- * Strictly conforms to `packages/contracts/src/{chat,approvals,pigeoncoop,voice}.ts`.
+ * Strictly conforms to `packages/contracts/src/{chat,approvals,homeserver,voice}.ts`.
  */
 
 // --- Chat & Avatar Contracts -------------------------------------------------
@@ -211,7 +211,7 @@ export interface HealthResponse {
   checks?: Record<string, 'ok' | 'fail'>;
 }
 
-// --- PigeonCoop Contracts ----------------------------------------------------
+// --- Homeserver Contracts ----------------------------------------------------
 
 export type ContainerState =
   | 'running'
@@ -256,15 +256,15 @@ export interface SystemMetrics {
 
 export type CoopHealthStatus = 'nominal' | 'degraded' | 'critical';
 
-export interface PigeonCoopHealthSnapshot {
+export interface HomeserverHealthSnapshot {
   status: CoopHealthStatus;
   checked_at: string;
   metrics: SystemMetrics;
   containers: ContainerSummary[];
 }
 
-export const PIGEONCOOP_DEFAULT_LOG_LINES = 100 as const;
-export const PIGEONCOOP_MAX_LOG_LINES = 200 as const;
+export const HOMESERVER_DEFAULT_LOG_LINES = 100 as const;
+export const HOMESERVER_MAX_LOG_LINES = 200 as const;
 
 export interface ContainerLogsResponse {
   container: string;

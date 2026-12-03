@@ -13,7 +13,7 @@
 - **Private-Only Ingress (Zero Public Ports):** Runs behind host `tailscale serve` (automatic MagicDNS HTTPS/WSS + `Tailscale-User-Login` identity verification). Containers bind strictly to `127.0.0.1` loopback.
 - **Full-Duplex Live Voice (`gemini-3.8-live`):** Bidirectional 16 kHz / 24 kHz PCM16 audio over `/ws/voice` with British RP (`en-GB`, `Orus`) voice lock, instant barge-in interruption, live transcripts, tool/approval handoff, and automatic 240s silence timeout.
 - **Fail-Closed Human-in-the-Loop Approval Gate (`services/approval-gate`):** *"Read freely, ask before acting externally."* Read-only tools auto-run and log to an immutable SQLite audit trail; mutating or unknown tools block in SQLite with TTL expiry until explicitly approved, edited, or rejected from the UI.
-- **Scoped Remote Homelab Ops (`services/mcp-pigeoncoop`):** Monitors and maintains a remote Unraid/Docker server over Tailscale via a standalone `tecnativa/docker-socket-proxy` (zero raw Docker socket mounts, bounded logs, protected container guardrails, `v=0` volume-preserving removals).
+- **Scoped Remote Homelab Ops (`services/mcp-homeserver`):** Monitors and maintains a remote Unraid/Docker server over Tailscale via a standalone `tecnativa/docker-socket-proxy` (zero raw Docker socket mounts, bounded logs, protected container guardrails, `v=0` volume-preserving removals).
 - **Local CLI Delegation over `0600` Unix Socket (`services/mcp-agy-ultra`):** Optional host bridge behind `approval-gate` for delegating heavy coding/debugging to a local CLI agent over a private Unix domain socket (zero LAN exposure, sandboxed `cwd`).
 - **Animated 5-State Command Deck & Transparent Desktop Widget (`apps/web`, `apps/desktop`):**
   - 5 GPU-composited (`transform`/`opacity`) avatar states (`idle`, `thinking`, `listening`, `speaking`, `awaiting_approval`) with `prefers-reduced-motion` support.
@@ -33,7 +33,7 @@ flowchart LR
   Hermes --> Gate["approval-gate\nFail-Closed Policy + SQLite Audit"]
   Voice --> Gate
   Web --> Gate
-  Gate --> Coop["mcp-pigeoncoop"]
+  Gate --> Coop["mcp-homeserver"]
   Gate --> GWS["mcp-google-workspace"]
   Gate -->|0600 Unix Socket| Ultra["mcp-agy-ultra\nHost CLI Bridge"]
   Coop -->|Tailscale| Proxy["Remote docker-socket-proxy\n(Tailscale IP only, :ro socket)"]
@@ -74,12 +74,12 @@ Open `http://localhost:3000`, `http://localhost:3000/voice`, or `http://localhos
    ```
 2. Run preflight, build, and start:
    ```bash
-   ./deploy/pigeonpc/preflight.sh
+   ./deploy/workstation/preflight.sh
    docker compose build
    docker compose up -d
-   ./deploy/pigeonpc/tailscale-serve.sh
+   ./deploy/workstation/tailscale-serve.sh
    ```
-3. See [`deploy/pigeonpc/SETUP.md`](deploy/pigeonpc/SETUP.md) for `systemd` auto-start, [`deploy/pigeoncoop/docker-socket-proxy.compose.yml`](deploy/pigeoncoop/docker-socket-proxy.compose.yml) for remote Docker monitoring, and [`services/mcp-google-workspace/OAUTH_SETUP.md`](services/mcp-google-workspace/OAUTH_SETUP.md) for optional Gmail/Calendar/Drive setup.
+3. See [`deploy/workstation/SETUP.md`](deploy/workstation/SETUP.md) for `systemd` auto-start, [`deploy/homeserver/docker-socket-proxy.compose.yml`](deploy/homeserver/docker-socket-proxy.compose.yml) for remote Docker monitoring, and [`services/mcp-google-workspace/OAUTH_SETUP.md`](services/mcp-google-workspace/OAUTH_SETUP.md) for optional Gmail/Calendar/Drive setup.
 
 ---
 
@@ -90,7 +90,7 @@ Open `http://localhost:3000`, `http://localhost:3000/voice`, or `http://localhos
 | `packages/contracts/` | Shared TypeScript types & JSON Schemas (chat/SSE, approvals, voice WS, homelab health) |
 | `services/approval-gate/` | Fail-closed MCP policy proxy, SQLite store, TTL expiry, and immutable audit log |
 | `services/hermes-live-voice/` | Full-duplex WebSocket `/ws/voice` ↔ Gemini 3.8 Live bridge with barge-in & idle timeout |
-| `services/mcp-pigeoncoop/` | Scoped remote Docker proxy MCP server (health, bounded logs, inspect, gated lifecycle ops) |
+| `services/mcp-homeserver/` | Scoped remote Docker proxy MCP server (health, bounded logs, inspect, gated lifecycle ops) |
 | `services/mcp-google-workspace/` | Gmail, Calendar, and Drive MCP server behind `approval-gate` |
 | `services/mcp-agy-ultra/` | Optional host CLI delegation bridge over a `0600` Unix domain socket |
 | `apps/web/` | Next.js 15 + Tailwind dark-mode PWA, animated `CrumbsAvatar`, `/voice`, and `/widget` |

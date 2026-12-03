@@ -29,11 +29,11 @@ services:
     ports:
       - "127.0.0.1:${HERMES_API_PORT:-8642}:8642"
 
-  mcp-pigeoncoop:
+  mcp-homeserver:
     environment:
       - NODE_ENV=development
     ports:
-      - "127.0.0.1:${MCP_PIGEONCOOP_PORT:-8720}:8720"
+      - "127.0.0.1:${MCP_HOMESERVER_PORT:-8720}:8720"
 
   mcp-google-workspace:
     environment:

@@ -1,0 +1,16 @@
+[Unit]
+Description=Mr. Crumbs AI Butler (Docker Compose Stack on Workstation)
+Requires=docker.service
+After=docker.service tailscaled.service network-online.target
+Wants=tailscaled.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/path/to/mr-crumbs
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

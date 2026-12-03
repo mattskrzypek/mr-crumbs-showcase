@@ -26,7 +26,7 @@ Usage:
   crumbs-cli.sh approvals              List pending approval requests
   crumbs-cli.sh approve <id> [note]    Approve a pending tool action
   crumbs-cli.sh reject <id> [reason]   Reject a pending tool action
-  crumbs-cli.sh status                 Show PigeonCoop host & container health
+  crumbs-cli.sh status                 Show Homeserver host & container health
   crumbs-cli.sh voice                  Open Live Voice (/voice) in default browser
   crumbs-cli.sh help                   Show this help message
 
@@ -210,11 +210,11 @@ cmd_reject() {
 cmd_status() {
   curl_common_args
   local resp
-  resp="$(curl "${CURL_ARGS[@]}" "${MR_CRUMBS_URL}/api/pigeoncoop/health")"
+  resp="$(curl "${CURL_ARGS[@]}" "${MR_CRUMBS_URL}/api/homeserver/health")"
 
   if command -v jq >/dev/null 2>&1; then
     printf '%s' "$resp" | jq -r '
-      "PigeonCoop Status: \(.status | ascii_upcase) (host: \(.metrics.hostname // "pigeoncoop"))",
+      "Homeserver Status: \(.status | ascii_upcase) (host: \(.metrics.hostname // "homeserver"))",
       "  CPU: \(.metrics.cpu_percent // 0)% | RAM: \(.metrics.memory_percent // 0)% | Containers: \(.metrics.containers_running // 0)/\(.metrics.containers_total // 0) running (\(.metrics.containers_unhealthy // 0) unhealthy)",
       ((.containers // []) | map(select(.health == "unhealthy" or .state != "running")) | if length > 0 then "  Attention:\n" + (map("    - \(.name): \(.state) (\(.health))") | join("\n")) else "  All monitored containers nominal." end)
     '

@@ -20,7 +20,7 @@ export function verifyTailscaleUser(req: NextRequest): TailscaleAuthResult {
   if (isMockMode()) {
     return {
       allowed: true,
-      userLogin: headerLogin || 'matt@pigeoncoop.ts.net',
+      userLogin: headerLogin || 'matt@homelab.example',
     };
   }
 

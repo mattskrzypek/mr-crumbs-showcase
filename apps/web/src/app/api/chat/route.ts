@@ -5,7 +5,7 @@ import type {
   ChatCompletionRequest,
   HermesToolProgressEvent,
 } from '@/lib/contracts';
-import { getMockPigeonCoopHealth, queueMockApproval } from '@/lib/mock-store';
+import { getMockHomeserverHealth, queueMockApproval } from '@/lib/mock-store';
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -113,8 +113,8 @@ export async function POST(req: NextRequest) {
         sendTool({
           type: 'hermes.tool.progress',
           tool_call_id: tcId,
-          tool_name: 'pigeoncoop.restart_container',
-          server: 'mcp-pigeoncoop',
+          tool_name: 'homeserver.restart_container',
+          server: 'mcp-homeserver',
           status: 'running',
           summary: `Preparing gated restart for ${containerName}`,
           started_at: started,
@@ -122,8 +122,8 @@ export async function POST(req: NextRequest) {
         await sleep(420);
 
         const approval = queueMockApproval({
-          server: 'mcp-pigeoncoop',
-          tool_name: 'pigeoncoop.restart_container',
+          server: 'mcp-homeserver',
+          tool_name: 'homeserver.restart_container',
           args: {
             container: containerName,
             reason: `Requested via chat by ${auth.userLogin}`,
@@ -137,8 +137,8 @@ export async function POST(req: NextRequest) {
         sendTool({
           type: 'hermes.tool.progress',
           tool_call_id: tcId,
-          tool_name: 'pigeoncoop.restart_container',
-          server: 'mcp-pigeoncoop',
+          tool_name: 'homeserver.restart_container',
+          server: 'mcp-homeserver',
           status: 'awaiting_approval',
           summary: `Waiting for approval to restart ${containerName}`,
           approval_id: approval.id,
@@ -163,7 +163,7 @@ export async function POST(req: NextRequest) {
           server: 'mcp-google-workspace',
           tool_name: 'gmail.send_email',
           args: {
-            to: 'ops@pigeoncoop.local',
+            to: 'ops@homelab.example',
             subject: 'Quick follow-up from Matt',
             body: lastUserMsg,
           },
@@ -189,19 +189,19 @@ export async function POST(req: NextRequest) {
         sendTool({
           type: 'hermes.tool.progress',
           tool_call_id: tcId,
-          tool_name: 'pigeoncoop.get_health',
-          server: 'mcp-pigeoncoop',
+          tool_name: 'homeserver.get_health',
+          server: 'mcp-homeserver',
           status: 'running',
-          summary: 'Querying PigeonCoop container health via docker-socket-proxy',
+          summary: 'Querying Homeserver container health via docker-socket-proxy',
           started_at: started,
         });
         await sleep(360);
-        const snap = getMockPigeonCoopHealth();
+        const snap = getMockHomeserverHealth();
         sendTool({
           type: 'hermes.tool.progress',
           tool_call_id: tcId,
-          tool_name: 'pigeoncoop.get_health',
-          server: 'mcp-pigeoncoop',
+          tool_name: 'homeserver.get_health',
+          server: 'mcp-homeserver',
           status: 'completed',
           summary: `Coop status: ${snap.status} (${snap.metrics.containers_running}/${snap.metrics.containers_total} running)`,
           started_at: started,
@@ -212,7 +212,7 @@ export async function POST(req: NextRequest) {
         const unhealthy = snap.containers.filter((c) => c.health === 'unhealthy');
         replyText =
           unhealthy.length > 0
-            ? `PigeonCoop is **${snap.status}** — CPU at ${snap.metrics.cpu_percent}%, RAM at ${snap.metrics.memory_percent}%, and ${snap.metrics.containers_running}/${snap.metrics.containers_total} containers running with zero public host ports. One wrinkle spotted from the ledge: \`${unhealthy[0].name}\` is reporting unhealthy (${unhealthy[0].status_text}). Say the word and I'll queue a restart.`
+            ? `Homeserver is **${snap.status}** — CPU at ${snap.metrics.cpu_percent}%, RAM at ${snap.metrics.memory_percent}%, and ${snap.metrics.containers_running}/${snap.metrics.containers_total} containers running with zero public host ports. One wrinkle spotted from the ledge: \`${unhealthy[0].name}\` is reporting unhealthy (${unhealthy[0].status_text}). Say the word and I'll queue a restart.`
             : `The coop is **nominal**, sir. All ${snap.metrics.containers_running} containers are healthy, CPU is idling at ${snap.metrics.cpu_percent}%, and zero host ports are exposed.`;
       } else {
         const tcId = `tc-inbox-${Date.now()}`;

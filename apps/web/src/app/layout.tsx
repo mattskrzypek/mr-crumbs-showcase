@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Mr. Crumbs — PigeonCoop Butler',
+  title: 'Mr. Crumbs — Homeserver Butler',
   description:
-    'Matt’s personal Jarvis-style AI butler aboard PigeonCoop. Tailscale-private command deck with human-in-the-loop approvals.',
+    'Matt’s personal Jarvis-style AI butler aboard Homeserver. Tailscale-private command deck with human-in-the-loop approvals.',
   manifest: '/manifest.json',
   icons: {
     icon: '/icons/crumbs-icon.svg',

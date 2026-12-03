@@ -39,7 +39,7 @@ This guide walks through configuring Google Cloud OAuth 2.0 credentials and gene
 1. Go to **APIs & Services → Credentials → Create Credentials → OAuth client ID**.
 2. Application type: **Desktop app** (or **Web application** with redirect URI `http://localhost:8739/callback`).
 3. Name: `Mr. Crumbs MCP`.
-4. Copy the **Client ID** and **Client Secret** into your `.env` file on PigeonCoop:
+4. Copy the **Client ID** and **Client Secret** into your `.env` file on Homeserver:
 
 ```env
 GOOGLE_OAUTH_CLIENT_ID=your-client-id.apps.googleusercontent.com
@@ -81,7 +81,7 @@ curl -s -X POST https://oauth2.googleapis.com/token \
 
 ---
 
-## 5. Install `google-tokens.json` on PigeonCoop
+## 5. Install `google-tokens.json` on Homeserver
 
 Copy `google-tokens.json` into the `google-mcp-data` volume (or bind-mounted host path) at `/data/google-tokens.json`:
 

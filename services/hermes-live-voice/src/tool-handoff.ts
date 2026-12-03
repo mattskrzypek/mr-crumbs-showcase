@@ -34,60 +34,60 @@ interface ToolMapping {
 }
 
 const TOOL_MAPPINGS: Record<string, ToolMapping> = {
-  pigeoncoop_health: {
-    server: 'mcp-pigeoncoop',
-    mcpToolName: 'pigeoncoop_health_snapshot',
+  homeserver_health: {
+    server: 'mcp-homeserver',
+    mcpToolName: 'homeserver_health_snapshot',
     readOnly: true,
     riskLevel: 'low',
-    summarize: () => 'Check PigeonCoop server and container health',
+    summarize: () => 'Check Homeserver server and container health',
   },
-  pigeoncoop_container_logs: {
-    server: 'mcp-pigeoncoop',
-    mcpToolName: 'pigeoncoop_container_logs',
-    readOnly: true,
-    riskLevel: 'low',
-    summarize: (args) =>
-      `Read bounded logs for "${String(args.container ?? 'unknown')}" on PigeonCoop`,
-  },
-  pigeoncoop_inspect_container: {
-    server: 'mcp-pigeoncoop',
-    mcpToolName: 'pigeoncoop_inspect_container',
+  homeserver_container_logs: {
+    server: 'mcp-homeserver',
+    mcpToolName: 'homeserver_container_logs',
     readOnly: true,
     riskLevel: 'low',
     summarize: (args) =>
-      `Inspect container "${String(args.container ?? 'unknown')}" on PigeonCoop`,
+      `Read bounded logs for "${String(args.container ?? 'unknown')}" on Homeserver`,
   },
-  pigeoncoop_restart_container: {
-    server: 'mcp-pigeoncoop',
-    mcpToolName: 'pigeoncoop_restart_container',
+  homeserver_inspect_container: {
+    server: 'mcp-homeserver',
+    mcpToolName: 'homeserver_inspect_container',
+    readOnly: true,
+    riskLevel: 'low',
+    summarize: (args) =>
+      `Inspect container "${String(args.container ?? 'unknown')}" on Homeserver`,
+  },
+  homeserver_restart_container: {
+    server: 'mcp-homeserver',
+    mcpToolName: 'homeserver_restart_container',
     readOnly: false,
     riskLevel: 'high',
     summarize: (args) =>
-      `Restart Docker container "${String(args.container ?? 'unknown')}" on PigeonCoop`,
+      `Restart Docker container "${String(args.container ?? 'unknown')}" on Homeserver`,
   },
-  pigeoncoop_start_container: {
-    server: 'mcp-pigeoncoop',
-    mcpToolName: 'pigeoncoop_start_container',
+  homeserver_start_container: {
+    server: 'mcp-homeserver',
+    mcpToolName: 'homeserver_start_container',
     readOnly: false,
     riskLevel: 'high',
     summarize: (args) =>
-      `Start Docker container "${String(args.container ?? 'unknown')}" on PigeonCoop`,
+      `Start Docker container "${String(args.container ?? 'unknown')}" on Homeserver`,
   },
-  pigeoncoop_stop_container: {
-    server: 'mcp-pigeoncoop',
-    mcpToolName: 'pigeoncoop_stop_container',
+  homeserver_stop_container: {
+    server: 'mcp-homeserver',
+    mcpToolName: 'homeserver_stop_container',
     readOnly: false,
     riskLevel: 'high',
     summarize: (args) =>
-      `Stop Docker container "${String(args.container ?? 'unknown')}" on PigeonCoop`,
+      `Stop Docker container "${String(args.container ?? 'unknown')}" on Homeserver`,
   },
-  pigeoncoop_remove_container: {
-    server: 'mcp-pigeoncoop',
-    mcpToolName: 'pigeoncoop_remove_container',
+  homeserver_remove_container: {
+    server: 'mcp-homeserver',
+    mcpToolName: 'homeserver_remove_container',
     readOnly: false,
     riskLevel: 'critical',
     summarize: (args) =>
-      `Shut down and remove Docker container "${String(args.container ?? 'unknown')}" on PigeonCoop (volumes preserved)`,
+      `Shut down and remove Docker container "${String(args.container ?? 'unknown')}" on Homeserver (volumes preserved)`,
   },
   gmail_triage: {
     server: 'mcp-google-workspace',
@@ -266,7 +266,7 @@ export class DefaultToolHandoffExecutor implements ToolHandoffExecutor {
     }
 
     const mockData =
-      req.toolName === 'pigeoncoop_health'
+      req.toolName === 'homeserver_health'
         ? {
             status: 'degraded',
             containers_running: 14,

@@ -27,9 +27,9 @@ interface ChatViewProps {
 }
 
 const SUGGESTIONS = [
-  'How is PigeonCoop looking right now?',
+  'How is Homeserver looking right now?',
   'Restart immich-server to clear the thumbnail queue',
-  'Draft an email update to ops@pigeoncoop.local',
+  'Draft an email update to ops@homelab.example',
 ];
 
 export function ChatView({
@@ -355,7 +355,7 @@ export function ChatView({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Mr. Crumbs to check PigeonCoop, triage Gmail, or queue an action…"
+            placeholder="Ask Mr. Crumbs to check Homeserver, triage Gmail, or queue an action…"
             className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
           />
           <button

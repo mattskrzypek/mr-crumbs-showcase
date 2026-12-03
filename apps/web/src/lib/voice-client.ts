@@ -685,8 +685,8 @@ export class VoiceSessionClient {
           id: `${turnId}-u`,
           speaker: 'user',
           text: isApprovalDemo
-            ? 'Go ahead and restart immich-server on PigeonCoop.'
-            : 'Give me a quick check on PigeonCoop.',
+            ? 'Go ahead and restart immich-server on Homeserver.'
+            : 'Give me a quick check on Homeserver.',
           timestamp: formatClock(),
           final: true,
         },
@@ -695,12 +695,12 @@ export class VoiceSessionClient {
       this.callbacks.onToolProgress({
         type: 'hermes.tool.progress',
         tool_call_id: `tc-${turnId}`,
-        tool_name: isApprovalDemo ? 'pigeoncoop.restart_container' : 'pigeoncoop.get_health',
-        server: 'mcp-pigeoncoop',
+        tool_name: isApprovalDemo ? 'homeserver.restart_container' : 'homeserver.get_health',
+        server: 'mcp-homeserver',
         status: 'running',
         summary: isApprovalDemo
           ? 'Queueing restart for immich-server'
-          : 'Checking PigeonCoop container health',
+          : 'Checking Homeserver container health',
         started_at: new Date().toISOString(),
       });
     }, 900);
@@ -711,10 +711,10 @@ export class VoiceSessionClient {
         const approval: ApprovalRequest = {
           id: `apr-mock-${Date.now().toString().slice(-4)}`,
           tool_call_id: `tc-${turnId}`,
-          server: 'mcp-pigeoncoop',
-          tool_name: 'pigeoncoop.restart_container',
+          server: 'mcp-homeserver',
+          tool_name: 'homeserver.restart_container',
           original_args: { container: 'immich-server', reason: 'Requested via Live Voice' },
-          summary: 'Restart Docker container "immich-server" on PigeonCoop',
+          summary: 'Restart Docker container "immich-server" on Homeserver',
           risk_level: 'high',
           status: 'pending',
           requested_by: 'matt@tailnet',
@@ -725,8 +725,8 @@ export class VoiceSessionClient {
         this.callbacks.onToolProgress({
           type: 'hermes.tool.progress',
           tool_call_id: `tc-${turnId}`,
-          tool_name: 'pigeoncoop.restart_container',
-          server: 'mcp-pigeoncoop',
+          tool_name: 'homeserver.restart_container',
+          server: 'mcp-homeserver',
           status: 'awaiting_approval',
           summary: 'Restart immich-server — awaiting human approval',
           approval_id: approval.id,
@@ -748,8 +748,8 @@ export class VoiceSessionClient {
         this.callbacks.onToolProgress({
           type: 'hermes.tool.progress',
           tool_call_id: `tc-${turnId}`,
-          tool_name: 'pigeoncoop.get_health',
-          server: 'mcp-pigeoncoop',
+          tool_name: 'homeserver.get_health',
+          server: 'mcp-homeserver',
           status: 'completed',
           summary: '14 containers running, 1 unhealthy (immich-server)',
           started_at: new Date().toISOString(),

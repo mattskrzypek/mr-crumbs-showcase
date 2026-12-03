@@ -28,14 +28,14 @@ export interface PolicyEvaluation {
 }
 
 /**
- * Normalize server aliases (e.g. `mcp-pigeoncoop` -> `pigeoncoop`,
+ * Normalize server aliases (e.g. `mcp-homeserver` -> `homeserver`,
  * `mcp-google-workspace` / `google` -> `google-workspace`) so policy rules
  * match consistently regardless of caller naming.
  */
 export function normalizeServerName(rawServer: string): string {
   const normalized = rawServer.trim().toLowerCase();
-  if (normalized === 'mcp-pigeoncoop' || normalized === 'pigeoncoop') {
-    return 'pigeoncoop';
+  if (normalized === 'mcp-homeserver' || normalized === 'homeserver') {
+    return 'homeserver';
   }
   if (
     normalized === 'mcp-google-workspace' ||

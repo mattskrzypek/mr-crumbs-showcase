@@ -133,7 +133,7 @@ describe('hermes-live-voice', () => {
 
       await client.waitFor((m) => m.type === 'avatar.state' && m.state === 'listening');
 
-      // Stream 2 audio chunks to trigger simulated turn 1 (read-only pigeoncoop_health)
+      // Stream 2 audio chunks to trigger simulated turn 1 (read-only homeserver_health)
       client.send({ type: 'audio.chunk', seq: 0, pcm_base64: SAMPLE_PCM_B64, timestamp_ms: 100 });
       client.send({ type: 'audio.chunk', seq: 1, pcm_base64: SAMPLE_PCM_B64, timestamp_ms: 150 });
 
@@ -142,7 +142,7 @@ describe('hermes-live-voice', () => {
         (m) => m.type === 'tool.progress' && m.event.status === 'completed',
       );
       assert.equal(toolDone.type, 'tool.progress');
-      assert.equal(toolDone.event.tool_name, 'pigeoncoop_health_snapshot');
+      assert.equal(toolDone.event.tool_name, 'homeserver_health_snapshot');
 
       await client.waitFor((m) => m.type === 'avatar.state' && m.state === 'speaking');
       await client.waitFor((m) => m.type === 'audio.chunk');
@@ -286,7 +286,7 @@ describe('hermes-live-voice', () => {
 
       const approvalMsg = await client.waitFor((m) => m.type === 'approval.required');
       assert.equal(approvalMsg.type, 'approval.required');
-      assert.equal(approvalMsg.approval.tool_name, 'pigeoncoop_restart_container');
+      assert.equal(approvalMsg.approval.tool_name, 'homeserver_restart_container');
       assert.equal(approvalMsg.approval.status, 'pending');
       assert.equal(approvalMsg.approval.channel, 'voice');
 

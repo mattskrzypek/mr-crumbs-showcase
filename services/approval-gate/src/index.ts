@@ -30,7 +30,7 @@ const dbPath = process.env.APPROVAL_DB_PATH ?? '/data/approvals.sqlite';
 const policyPath =
   process.env.APPROVAL_POLICY_PATH ?? resolve(__dirname, '..', 'policy.yaml');
 
-const pigeoncoopUrl = process.env.MCP_PIGEONCOOP_URL ?? 'http://mcp-pigeoncoop:8720';
+const homeserverUrl = process.env.MCP_HOMESERVER_URL ?? 'http://mcp-homeserver:8720';
 const googleUrl = process.env.MCP_GOOGLE_URL ?? 'http://mcp-google-workspace:8730';
 const agyUltraUrl = process.env.MCP_AGY_ULTRA_URL ?? 'http://host.docker.internal:8740';
 
@@ -38,7 +38,7 @@ const policy = PolicyEngine.fromFile(policyPath, defaultTtlSeconds);
 const store = new ApprovalStore(dbPath);
 const upstream = new HttpUpstreamExecutor({
   servers: {
-    pigeoncoop: pigeoncoopUrl,
+    homeserver: homeserverUrl,
     'google-workspace': googleUrl,
     'agy-ultra': agyUltraUrl,
   },

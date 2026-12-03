@@ -13,70 +13,70 @@ default_ttl_seconds: 600
 
 rules:
   # ---------------------------------------------------------------------------
-  # PigeonCoop MCP — Read-only (Auto-Allow)
+  # Homeserver MCP — Read-only (Auto-Allow)
   # ---------------------------------------------------------------------------
-  - id: pigeoncoop-list-containers
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_list_containers
+  - id: homeserver-list-containers
+    server: homeserver
+    tool_pattern: homeserver_list_containers
     action: allow
     risk_level: low
-    description: List PigeonCoop Docker containers and their health status (read-only).
+    description: List Homeserver Docker containers and their health status (read-only).
 
-  - id: pigeoncoop-health-snapshot
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_health_snapshot
+  - id: homeserver-health-snapshot
+    server: homeserver
+    tool_pattern: homeserver_health_snapshot
     action: allow
     risk_level: low
-    description: Read PigeonCoop host metrics and container health snapshot (read-only).
+    description: Read Homeserver host metrics and container health snapshot (read-only).
 
-  - id: pigeoncoop-container-logs
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_container_logs
+  - id: homeserver-container-logs
+    server: homeserver
+    tool_pattern: homeserver_container_logs
     action: allow
     risk_level: low
-    description: Read bounded tail logs for a PigeonCoop container (read-only).
+    description: Read bounded tail logs for a Homeserver container (read-only).
 
-  - id: pigeoncoop-inspect-container
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_inspect_container
+  - id: homeserver-inspect-container
+    server: homeserver
+    tool_pattern: homeserver_inspect_container
     action: allow
     risk_level: low
-    description: Inspect a PigeonCoop container state, mounts, health, and redacted env keys (read-only).
+    description: Inspect a Homeserver container state, mounts, health, and redacted env keys (read-only).
 
   # ---------------------------------------------------------------------------
-  # PigeonCoop MCP — Mutating / Operational (Require Human Approval)
+  # Homeserver MCP — Mutating / Operational (Require Human Approval)
   # ---------------------------------------------------------------------------
-  - id: pigeoncoop-restart-container
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_restart_container
+  - id: homeserver-restart-container
+    server: homeserver
+    tool_pattern: homeserver_restart_container
     action: require_approval
     risk_level: high
     ttl_seconds: 600
-    description: Restart a container on PigeonCoop; may interrupt active services.
+    description: Restart a container on Homeserver; may interrupt active services.
 
-  - id: pigeoncoop-start-container
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_start_container
+  - id: homeserver-start-container
+    server: homeserver
+    tool_pattern: homeserver_start_container
     action: require_approval
     risk_level: high
     ttl_seconds: 600
-    description: Start a stopped container on PigeonCoop for maintenance.
+    description: Start a stopped container on Homeserver for maintenance.
 
-  - id: pigeoncoop-stop-container
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_stop_container
+  - id: homeserver-stop-container
+    server: homeserver
+    tool_pattern: homeserver_stop_container
     action: require_approval
     risk_level: high
     ttl_seconds: 600
-    description: Stop a running container on PigeonCoop for maintenance; interrupts service.
+    description: Stop a running container on Homeserver for maintenance; interrupts service.
 
-  - id: pigeoncoop-remove-container
-    server: pigeoncoop
-    tool_pattern: pigeoncoop_remove_container
+  - id: homeserver-remove-container
+    server: homeserver
+    tool_pattern: homeserver_remove_container
     action: require_approval
     risk_level: critical
     ttl_seconds: 300
-    description: Gracefully stop and remove a Docker container on PigeonCoop (volumes are strictly preserved).
+    description: Gracefully stop and remove a Docker container on Homeserver (volumes are strictly preserved).
 
   # ---------------------------------------------------------------------------
   # Google Workspace MCP — Read-only (Auto-Allow)
@@ -191,7 +191,7 @@ rules:
     tool_pattern: ultra_ask
     action: allow
     risk_level: low
-    description: Read-only codebase analysis, diagnostics, or PigeonCoop/PigeonPC Q&A via Antigravity CLI (Google AI Ultra, --mode plan).
+    description: Read-only codebase analysis, diagnostics, or Homeserver/Workstation Q&A via Antigravity CLI (Google AI Ultra, --mode plan).
 
   - id: agy-ultra-run-task
     server: agy-ultra
@@ -199,7 +199,7 @@ rules:
     action: require_approval
     risk_level: high
     ttl_seconds: 600
-    description: Mutating coding, debugging, or host maintenance task on pigeonpc/pigeoncoop via Antigravity CLI (Google AI Ultra, --mode auto).
+    description: Mutating coding, debugging, or host maintenance task on workstation/homeserver via Antigravity CLI (Google AI Ultra, --mode auto).
 
   # ---------------------------------------------------------------------------
   # Explicit Fail-Closed Catch-All

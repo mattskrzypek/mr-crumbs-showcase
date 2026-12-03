@@ -1,7 +1,7 @@
 {
-  "name": "Mr. Crumbs — PigeonCoop Butler",
+  "name": "Mr. Crumbs — Homeserver Butler",
   "short_name": "Mr. Crumbs",
-  "description": "Matt's personal Jarvis-style AI butler aboard the PigeonCoop server.",
+  "description": "Matt's personal Jarvis-style AI butler aboard the Homeserver server.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

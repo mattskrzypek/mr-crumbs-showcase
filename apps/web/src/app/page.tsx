@@ -5,13 +5,13 @@ import {
   deriveAvatarState,
   type ApprovalRequest,
   type AuditLogEntry,
-  type PigeonCoopHealthSnapshot,
+  type HomeserverHealthSnapshot,
 } from '@/lib/contracts';
 import { AppShell, type NavTab } from '@/components/AppShell';
 import { MorningBriefingView } from '@/components/MorningBriefingView';
 import { ChatView } from '@/components/ChatView';
 import { ApprovalsView } from '@/components/ApprovalsView';
-import { PigeonCoopStatusView } from '@/components/PigeonCoopStatusView';
+import { HomeserverStatusView } from '@/components/HomeserverStatusView';
 import { CronRoutinesView } from '@/components/CronRoutinesView';
 import { MemoryInspectorView } from '@/components/MemoryInspectorView';
 
@@ -21,7 +21,7 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<NavTab>('briefing');
   const [approvals, setApprovals] = useState<ApprovalRequest[]>([]);
   const [audit, setAudit] = useState<AuditLogEntry[]>([]);
-  const [coopHealth, setCoopHealth] = useState<PigeonCoopHealthSnapshot | null>(null);
+  const [coopHealth, setCoopHealth] = useState<HomeserverHealthSnapshot | null>(null);
   const [highlightedApprovalId, setHighlightedApprovalId] = useState<string | null>(null);
 
   const fetchApprovals = useCallback(async () => {
@@ -41,9 +41,9 @@ export default function HomePage() {
 
   const fetchCoopHealth = useCallback(async () => {
     try {
-      const res = await fetch('/api/pigeoncoop/health', { cache: 'no-store' });
+      const res = await fetch('/api/homeserver/health', { cache: 'no-store' });
       if (!res.ok) return;
-      const data = (await res.json()) as PigeonCoopHealthSnapshot;
+      const data = (await res.json()) as HomeserverHealthSnapshot;
       setCoopHealth(data);
     } catch {
       // Keep previous state
@@ -130,7 +130,7 @@ export default function HomePage() {
       )}
 
       {activeTab === 'coop' && (
-        <PigeonCoopStatusView
+        <HomeserverStatusView
           snapshot={coopHealth}
           onRefresh={fetchCoopHealth}
           onRestartQueued={handleInspectApproval}

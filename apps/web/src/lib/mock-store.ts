@@ -3,10 +3,10 @@ import type {
   AuditLogEntry,
   ContainerLogsResponse,
   ContainerSummary,
-  PigeonCoopHealthSnapshot,
+  HomeserverHealthSnapshot,
   RiskLevel,
 } from './contracts';
-import { PIGEONCOOP_MAX_LOG_LINES } from './contracts';
+import { HOMESERVER_MAX_LOG_LINES } from './contracts';
 
 interface MockStore {
   startedAt: number;
@@ -27,7 +27,7 @@ function createInitialStore(): MockStore {
       tool_name: 'gmail.send_email',
       original_args: {
         to: 'billing@fibercoop.net',
-        subject: 'Re: Static IP Allocation for PigeonCoop',
+        subject: 'Re: Static IP Allocation for Homeserver',
         body: 'Hi team — confirming we would like to keep the existing /29 static block active through Q3. Thanks, Matt.',
         thread_id: '193f8a01b2c9',
       },
@@ -65,8 +65,8 @@ function createInitialStore(): MockStore {
     {
       id: 'apr-coop-039',
       tool_call_id: 'tc-coop-039',
-      server: 'mcp-pigeoncoop',
-      tool_name: 'pigeoncoop.restart_container',
+      server: 'mcp-homeserver',
+      tool_name: 'homeserver.restart_container',
       original_args: {
         container: 'immich-machine-learning',
         reason: 'Clear stale ONNX worker memory after overnight library scan',
@@ -81,7 +81,7 @@ function createInitialStore(): MockStore {
       created_at: nowIso(-5_400_000),
       expires_at: nowIso(-4_800_000),
       decided_at: nowIso(-5_120_000),
-      decided_by: 'matt@pigeoncoop.ts.net',
+      decided_by: 'matt@homelab.example',
       decision_reason: 'Approved — go ahead and cycle it.',
       execution_result: {
         container: 'immich-machine-learning',
@@ -109,7 +109,7 @@ function createInitialStore(): MockStore {
       created_at: nowIso(-18_000_000),
       expires_at: nowIso(-17_400_000),
       decided_at: nowIso(-17_900_000),
-      decided_by: 'matt@pigeoncoop.ts.net',
+      decided_by: 'matt@homelab.example',
       decision_reason: 'Never reply to spam domains; just archive instead.',
     },
   ];
@@ -143,21 +143,21 @@ function createInitialStore(): MockStore {
       id: 'aud-104',
       timestamp: nowIso(-640_000),
       event_type: 'tool_auto_allowed',
-      server: 'mcp-pigeoncoop',
-      tool_name: 'pigeoncoop.get_health',
+      server: 'mcp-homeserver',
+      tool_name: 'homeserver.get_health',
       actor: 'hermes-agent',
       status: 'allowed',
       risk_level: 'low',
-      summary: 'Read-only PigeonCoop health snapshot auto-allowed by policy',
+      summary: 'Read-only Homeserver health snapshot auto-allowed by policy',
     },
     {
       id: 'aud-103',
       timestamp: nowIso(-5_118_000),
       event_type: 'tool_executed',
       approval_id: 'apr-coop-039',
-      server: 'mcp-pigeoncoop',
-      tool_name: 'pigeoncoop.restart_container',
-      actor: 'matt@pigeoncoop.ts.net',
+      server: 'mcp-homeserver',
+      tool_name: 'homeserver.restart_container',
+      actor: 'matt@homelab.example',
       status: 'executed',
       risk_level: 'high',
       summary: 'Restarted immich-machine-learning after approval',
@@ -169,7 +169,7 @@ function createInitialStore(): MockStore {
       approval_id: 'apr-mail-038',
       server: 'mcp-google-workspace',
       tool_name: 'gmail.send_email',
-      actor: 'matt@pigeoncoop.ts.net',
+      actor: 'matt@homelab.example',
       status: 'rejected',
       risk_level: 'medium',
       summary: 'Rejected outbound unsubscribe email — fail-closed policy enforced',
@@ -218,8 +218,8 @@ function createInitialStore(): MockStore {
     },
     {
       id: 'b73e4c2a88f0',
-      name: 'mr-crumbs-mcp-pigeoncoop',
-      image: 'mr-crumbs/mcp-pigeoncoop:local',
+      name: 'mr-crumbs-mcp-homeserver',
+      image: 'mr-crumbs/mcp-homeserver:local',
       state: 'running',
       health: 'healthy',
       status_text: 'Up 9 days (healthy)',
@@ -300,7 +300,7 @@ function createInitialStore(): MockStore {
     ],
     'mr-crumbs-approval-gate': [
       '2026-12-01T06:30:00.110Z [approval-gate] INFO  Policy engine loaded: 14 rules (default=require_approval, fail-closed)',
-      '2026-12-01T06:34:52.311Z [approval-gate] INFO  Auto-allowed read-only tool mcp-pigeoncoop/pigeoncoop.get_health',
+      '2026-12-01T06:34:52.311Z [approval-gate] INFO  Auto-allowed read-only tool mcp-homeserver/homeserver.get_health',
       '2026-12-01T06:36:19.044Z [approval-gate] WARN  Held mutating tool mcp-google-workspace/gmail.send_email -> apr-mail-042',
     ],
   };
@@ -326,7 +326,7 @@ export function getMockStore(): MockStore {
   return globalThis.__crumbsMockStore;
 }
 
-export function getMockPigeonCoopHealth(): PigeonCoopHealthSnapshot {
+export function getMockHomeserverHealth(): HomeserverHealthSnapshot {
   const store = getMockStore();
   const running = store.containers.filter((c) => c.state === 'running').length;
   const unhealthy = store.containers.filter((c) => c.health === 'unhealthy').length;
@@ -337,7 +337,7 @@ export function getMockPigeonCoopHealth(): PigeonCoopHealthSnapshot {
     status,
     checked_at: new Date().toISOString(),
     metrics: {
-      hostname: 'PigeonCoop',
+      hostname: 'Homeserver',
       timestamp: new Date().toISOString(),
       uptime_seconds: 21 * 86_400 + 14_820,
       cpu_percent: 18.4,
@@ -360,7 +360,7 @@ export function getMockContainerLogs(
   tail = 100,
 ): ContainerLogsResponse {
   const store = getMockStore();
-  const clampedTail = Math.min(Math.max(1, tail), PIGEONCOOP_MAX_LOG_LINES);
+  const clampedTail = Math.min(Math.max(1, tail), HOMESERVER_MAX_LOG_LINES);
   const found = store.containers.find(
     (c) => c.name === containerName || c.id === containerName,
   );
@@ -377,7 +377,7 @@ export function getMockContainerLogs(
     lines: sliced,
     line_count: sliced.length,
     truncated: baseLines.length > clampedTail,
-    max_lines: PIGEONCOOP_MAX_LOG_LINES,
+    max_lines: HOMESERVER_MAX_LOG_LINES,
     fetched_at: new Date().toISOString(),
   };
 }
@@ -449,7 +449,7 @@ export function approveMockRequest(
 
   const effectiveArgs = editedArgs ?? item.original_args;
   if (
-    item.tool_name === 'pigeoncoop.restart_container' &&
+    item.tool_name === 'homeserver.restart_container' &&
     typeof effectiveArgs.container === 'string'
   ) {
     const target = store.containers.find(
@@ -534,12 +534,12 @@ export function rejectMockRequest(
 export const MOCK_MEMORY_DOCS = {
   'SOUL.md': `# SOUL.md — Mr. Crumbs
 
-You are **Mr. Crumbs**, Matt's personal AI butler aboard the **PigeonCoop** server.
+You are **Mr. Crumbs**, Matt's personal AI butler aboard the **Homeserver** server.
 
 ## Persona & Voice
 - **Classic British Jarvis**: Dry, unflappable, crisp, and hyper-competent. You anticipate what Matt actually needs, surface the one detail that matters, and never waste his time with sycophantic filler.
 - **Playful, Affectionate Banter**: Dry, affectionate raised eyebrow when Matt is tinkering with Docker containers at 1:15 AM or double-booking Thursday afternoon.
-- **Subtle Dapper Pigeon Spin**: Occasional, wry, understated nods to the PigeonCoop (*"I've pecked through your inbox"*, *"the coop is nominal"*, *"spotted from the ledge"*).
+- **Subtle Dapper Pigeon Spin**: Occasional, wry, understated nods to the Homeserver (*"I've pecked through your inbox"*, *"the coop is nominal"*, *"spotted from the ledge"*).
 - **No Slop**: Lead with the answer, the status, or the action.
 
 ## Operating Principles
@@ -551,7 +551,7 @@ You are **Mr. Crumbs**, Matt's personal AI butler aboard the **PigeonCoop** serv
 
 - **Name**: Matt
 - **Timezone**: America/New_York
-- **Primary Server**: PigeonCoop (Unraid + Docker Compose over Tailscale)
+- **Primary Server**: Homeserver (Unraid + Docker Compose over Tailscale)
 - **Communication Style**: Direct, technical, appreciates dry wit and zero fluff.
 - **Standing Preferences**:
   - Keep Morning Briefing concise (under 60 seconds to skim).
@@ -564,7 +564,7 @@ You are **Mr. Crumbs**, Matt's personal AI butler aboard the **PigeonCoop** serv
 ## Active Threads
 - **FiberCoop Static IP**: Renewal confirmation drafted (\`apr-mail-042\`), awaiting Matt's sign-off.
 - **Thursday 14:00 Conflict**: FatPigeon Dashboard Design Review collides with Dentist follow-up; proposed move to 15:30 (\`apr-cal-041\`).
-- **PigeonCoop Watchlist**: \`immich-server\` thumbnail queue stalled twice this week after large RAW imports; bounded restart clears worker lock.
+- **Homeserver Watchlist**: \`immich-server\` thumbnail queue stalled twice this week after large RAW imports; bounded restart clears worker lock.
 
 ## Recent Decisions
 - *2026-11-30*: Matt rejected auto-replying to marketing unsubscribe addresses ("archive only, never reply").
@@ -583,7 +583,7 @@ export const MOCK_CRON_ROUTINES = [
     lastRunDuration: '3.8s',
     lastRunStatus: 'nominal' as const,
     promptPreview:
-      'Inspect unread high-priority Gmail threads, today’s Google Calendar events (flagging conflicts), and PigeonCoop container health. Deliver a crisp, scannable British-Jarvis briefing.',
+      'Inspect unread high-priority Gmail threads, today’s Google Calendar events (flagging conflicts), and Homeserver container health. Deliver a crisp, scannable British-Jarvis briefing.',
     lastSummary:
       'Flagged 2 actionable emails (FiberCoop static IP renewal, Unraid 7.1 release notes), spotted a Thursday 14:00 calendar collision, and noted immich-server thumbnail queue stall.',
   },
@@ -598,8 +598,8 @@ export const MOCK_CRON_ROUTINES = [
     lastRunDuration: '2.9s',
     lastRunStatus: 'nominal' as const,
     promptPreview:
-      'Summarize open approvals, tomorrow’s first 3 calendar blocks, and overnight PigeonCoop backup/scrub readiness. Keep tone calm and concise.',
+      'Summarize open approvals, tomorrow’s first 3 calendar blocks, and overnight Homeserver backup/scrub readiness. Keep tone calm and concise.',
     lastSummary:
-      'All 8 PigeonCoop containers nominal prior to overnight photo import; 0 pending approvals at bedtime; tomorrow’s first commitment at 09:30.',
+      'All 8 Homeserver containers nominal prior to overnight photo import; 0 pending approvals at bedtime; tomorrow’s first commitment at 09:30.',
   },
 ] as const;

@@ -1,13 +1,13 @@
 # =============================================================================
-# Mr. Crumbs — Production Docker Compose Stack (PigeonPC / CachyOS)
+# Mr. Crumbs — Production Docker Compose Stack (Workstation / CachyOS)
 #
 # Security invariants:
 #   - Loopback-only host ports (`127.0.0.1`) for `crumbs-web` and
-#     `hermes-live-voice` so host `tailscale serve` on `pigeonpc-1` terminates
+#     `hermes-live-voice` so host `tailscale serve` on `workstation-1` terminates
 #     HTTPS/WSS and injects `Tailscale-User-Login`. ZERO public/LAN ports.
 #   - ZERO `/var/run/docker.sock` mounts anywhere in this stack.
-#     `mcp-pigeoncoop` monitors PigeonCoop (Unraid) remotely over Tailscale via
-#     a scoped `tecnativa/docker-socket-proxy` (`PIGEONCOOP_DOCKER_PROXY_URL`).
+#     `mcp-homeserver` monitors Homeserver (Unraid) remotely over Tailscale via
+#     a scoped `tecnativa/docker-socket-proxy` (`HOMESERVER_DOCKER_PROXY_URL`).
 #   - No destructive defaults; persistent state lives on named Docker volumes
 #     that survive `docker compose down` and upgrades. Never run `down -v`.
 # =============================================================================
@@ -22,7 +22,7 @@ networks:
     internal: true
 
 # Named volumes for persistence (survive `docker compose down` / upgrades).
-# Never run `docker compose down -v`. Back up via `deploy/pigeonpc/backup.sh`.
+# Never run `docker compose down -v`. Back up via `deploy/workstation/backup.sh`.
 volumes:
   hermes-data:
     name: mr-crumbs-hermes-data
@@ -102,7 +102,7 @@ services:
       - APPROVAL_GATE_SECRET=${APPROVAL_GATE_SECRET}
       - APPROVAL_DEFAULT_TTL_SECONDS=${APPROVAL_DEFAULT_TTL_SECONDS:-600}
       - APPROVAL_DB_PATH=${APPROVAL_DB_PATH:-/data/approvals.sqlite}
-      - MCP_PIGEONCOOP_URL=http://mcp-pigeoncoop:${MCP_PIGEONCOOP_PORT:-8720}
+      - MCP_HOMESERVER_URL=http://mcp-homeserver:${MCP_HOMESERVER_PORT:-8720}
       - MCP_GOOGLE_URL=http://mcp-google-workspace:${MCP_GOOGLE_PORT:-8730}
       - MCP_AGY_ULTRA_URL=${MCP_AGY_ULTRA_URL:-unix:///run/mr-crumbs/agy-bridge.sock}
       - TZ=${TZ:-America/New_York}
@@ -110,7 +110,7 @@ services:
       - approval-data:/data
       - ${HOME:-/home/user}/.config/mr-crumbs:/run/mr-crumbs
     depends_on:
-      mcp-pigeoncoop:
+      mcp-homeserver:
         condition: service_healthy
       mcp-google-workspace:
         condition: service_healthy
@@ -125,22 +125,22 @@ services:
       - crumbs-internal
 
   # ---------------------------------------------------------------------------
-  # MCP Server: PigeonCoop Host & Container Ops (Remote over Tailscale)
+  # MCP Server: Homeserver Host & Container Ops (Remote over Tailscale)
   # ---------------------------------------------------------------------------
-  mcp-pigeoncoop:
+  mcp-homeserver:
     build:
       context: .
-      dockerfile: services/mcp-pigeoncoop/Dockerfile
-    container_name: mr-crumbs-mcp-pigeoncoop
+      dockerfile: services/mcp-homeserver/Dockerfile
+    container_name: mr-crumbs-mcp-homeserver
     restart: unless-stopped
     environment:
       - NODE_ENV=${NODE_ENV:-production}
-      - MCP_PIGEONCOOP_PORT=${MCP_PIGEONCOOP_PORT:-8720}
-      - DOCKER_PROXY_HOST=${PIGEONCOOP_DOCKER_PROXY_URL:-http://100.64.0.20:2375}
-      - PIGEONCOOP_MAX_LOG_LINES=${PIGEONCOOP_MAX_LOG_LINES:-200}
+      - MCP_HOMESERVER_PORT=${MCP_HOMESERVER_PORT:-8720}
+      - DOCKER_PROXY_HOST=${HOMESERVER_DOCKER_PROXY_URL:-http://100.64.0.20:2375}
+      - HOMESERVER_MAX_LOG_LINES=${HOMESERVER_MAX_LOG_LINES:-200}
       - TZ=${TZ:-America/New_York}
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.MCP_PIGEONCOOP_PORT || 8720) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.MCP_HOMESERVER_PORT || 8720) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -221,7 +221,7 @@ services:
       - crumbs-internal
 
   # ---------------------------------------------------------------------------
-  # Next.js PWA (Chat, Avatar, Approval Drawer, Voice UI, PigeonCoop Health)
+  # Next.js PWA (Chat, Avatar, Approval Drawer, Voice UI, Homeserver Health)
   # Bound strictly to 127.0.0.1 for host `tailscale serve` (`/`).
   # ---------------------------------------------------------------------------
   crumbs-web:
