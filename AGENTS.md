@@ -63,3 +63,7 @@ All cross-service schemas and TypeScript types live in [`packages/contracts/`](p
   - Contract conformance tests, mock-mode UI verification, approval fail-closed tests, and security audit (no leaked secrets, no raw Docker socket, no public/LAN ports).
 - **Contract Changes**: If a Phase 2–4 worker needs a contract change, update `packages/contracts/src/*` and matching `packages/contracts/schemas/*.json` together and verify with `npx tsc --noEmit` inside `packages/contracts`.
 - **Mock Mode**: `crumbs-web` must support `NEXT_PUBLIC_MOCK_MODE=true` for local UI/UX development and testing without live Gemini/Tailscale/Google credentials.
+
+## Showcase checks
+
+Use mock mode and synthetic identities for demonstrations. Verify changes in packages/contracts against both producer and consumer. Check example configuration, screenshots and logs for real service addresses, credentials and personal data before publication. Keep demonstrations independent of live infrastructure.
